@@ -1,0 +1,8 @@
+# The manifests cover exact bytes on every platform.
+* -text
+*.pdf binary
+*.bin binary
+*.tree binary
+*.part binary
+*.xz binary
+*.g6 -diff
