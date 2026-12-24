@@ -1,0 +1,39 @@
+import T20.FaceQueueComplete
+import T20.FaceLambdaGroup00
+import T20.FaceLambdaGroup01
+import T20.FaceLambdaGroup02
+import T20.FaceLambdaGroup03
+import T20.FaceLambdaGroup04
+import T20.FaceLambdaGroup05
+import T20.FaceLambdaGroup06
+import T20.FaceLambdaGroup07
+import T20.FaceLambdaGroup08
+import T20.FaceLambdaGroup09
+import T20.FaceLambdaGroup10
+import T20.FaceLambdaGroup11
+import T20.FaceLambdaGroup12
+import T20.FaceLambdaGroup13
+import T20.FaceLambdaGroup14
+import T20.FaceLambdaGroup15
+import T20.FaceLambdaGroup16
+import T20.FaceLambdaGroup17
+import T20.FaceLambdaGroup18
+import T20.FaceLambdaGroup19
+import T20.FaceLambdaGroup20
+import T20.FaceLambdaGroup21
+import T20.FaceLambdaGroup22
+import T20.FaceLambdaGroup23
+import T20.FaceLambdaGroup24
+import T20.FaceLambdaGroup25
+import T20.FaceLambdaGroup26
+import T20.FaceLambdaGroup27
+import T20.FaceLambdaGroup28
+import T20.FaceLambdaGroup29
+import T20.FaceLambdaGroup30
+import T20.FaceLambdaGroup31
+import T20.FaceLambdaGroup32
+namespace T20.FaceLambda
+set_option maxRecDepth 200000
+theorem all_lambdas : All FaceQueue.batches := append anglesGroup0 (append anglesGroup1 (append anglesGroup2 (append anglesGroup3 (append anglesGroup4 (append anglesGroup5 (append anglesGroup6 (append anglesGroup7 (append anglesGroup8 (append anglesGroup9 (append anglesGroup10 (append anglesGroup11 (append anglesGroup12 (append anglesGroup13 (append anglesGroup14 (append anglesGroup15 (append anglesGroup16 (append anglesGroup17 (append anglesGroup18 (append anglesGroup19 (append anglesGroup20 (append anglesGroup21 (append anglesGroup22 (append anglesGroup23 (append anglesGroup24 (append anglesGroup25 (append anglesGroup26 (append anglesGroup27 (append anglesGroup28 (append anglesGroup29 (append anglesGroup30 (append anglesGroup31 (anglesGroup32))))))))))))))))))))))))))))))))
+#print axioms all_lambdas
+end T20.FaceLambda

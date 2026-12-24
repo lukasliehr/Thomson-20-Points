@@ -1,0 +1,39 @@
+import T20.FaceQueueComplete
+import T20.FacePriceGroup00
+import T20.FacePriceGroup01
+import T20.FacePriceGroup02
+import T20.FacePriceGroup03
+import T20.FacePriceGroup04
+import T20.FacePriceGroup05
+import T20.FacePriceGroup06
+import T20.FacePriceGroup07
+import T20.FacePriceGroup08
+import T20.FacePriceGroup09
+import T20.FacePriceGroup10
+import T20.FacePriceGroup11
+import T20.FacePriceGroup12
+import T20.FacePriceGroup13
+import T20.FacePriceGroup14
+import T20.FacePriceGroup15
+import T20.FacePriceGroup16
+import T20.FacePriceGroup17
+import T20.FacePriceGroup18
+import T20.FacePriceGroup19
+import T20.FacePriceGroup20
+import T20.FacePriceGroup21
+import T20.FacePriceGroup22
+import T20.FacePriceGroup23
+import T20.FacePriceGroup24
+import T20.FacePriceGroup25
+import T20.FacePriceGroup26
+import T20.FacePriceGroup27
+import T20.FacePriceGroup28
+import T20.FacePriceGroup29
+import T20.FacePriceGroup30
+import T20.FacePriceGroup31
+import T20.FacePriceGroup32
+namespace T20.FaceQueue.Prices
+set_option maxRecDepth 200000
+theorem all_nonedge_checks : AllNonedges batches := appendPrices priceGroup0 (appendPrices priceGroup1 (appendPrices priceGroup2 (appendPrices priceGroup3 (appendPrices priceGroup4 (appendPrices priceGroup5 (appendPrices priceGroup6 (appendPrices priceGroup7 (appendPrices priceGroup8 (appendPrices priceGroup9 (appendPrices priceGroup10 (appendPrices priceGroup11 (appendPrices priceGroup12 (appendPrices priceGroup13 (appendPrices priceGroup14 (appendPrices priceGroup15 (appendPrices priceGroup16 (appendPrices priceGroup17 (appendPrices priceGroup18 (appendPrices priceGroup19 (appendPrices priceGroup20 (appendPrices priceGroup21 (appendPrices priceGroup22 (appendPrices priceGroup23 (appendPrices priceGroup24 (appendPrices priceGroup25 (appendPrices priceGroup26 (appendPrices priceGroup27 (appendPrices priceGroup28 (appendPrices priceGroup29 (appendPrices priceGroup30 (appendPrices priceGroup31 (priceGroup32))))))))))))))))))))))))))))))))
+#print axioms all_nonedge_checks
+end T20.FaceQueue.Prices

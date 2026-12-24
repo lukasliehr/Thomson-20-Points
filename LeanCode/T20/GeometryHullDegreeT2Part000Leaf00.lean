@@ -1,0 +1,17 @@
+import T20.GeometryHullDegreeT2Part000S24
+import T20.SepActiveLeaf
+namespace T20.Bern.HullDegreeT2
+open CAP.Bernstein
+set_option maxHeartbeats 0
+set_option maxRecDepth 50000
+set_option Elab.async false
+
+theorem node1011000111100110 : Safe small (child small 0 0 (child small 2 1 (child small 1 1 (child small 0 0 (child small 2 0 (child small 1 1 (child small 0 1 (child small 2 1 (child small 1 1 (child small 0 0 (child small 2 0 (child small 1 0 (child small 0 1 (child small 2 1 (child small 1 0 (child small 0 1 lo)))))))))))))))) (child small 0 0 (child small 2 1 (child small 1 1 (child small 0 0 (child small 2 0 (child small 1 1 (child small 0 1 (child small 2 1 (child small 1 1 (child small 0 0 (child small 2 0 (child small 1 0 (child small 0 1 (child small 2 1 (child small 1 0 (child small 0 1 aux)))))))))))))))) :=
+  valid_safe small cap.pre (.leaf 6099320889455 30566360076)
+      (child small 0 0 (child small 2 1 (child small 1 1 (child small 0 0 (child small 2 0 (child small 1 1 (child small 0 1 (child small 2 1 (child small 1 1 (child small 0 0 (child small 2 0 (child small 1 0 (child small 0 1 (child small 2 1 (child small 1 0 (child small 0 1 lo)))))))))))))))) (child small 0 0 (child small 2 1 (child small 1 1 (child small 0 0 (child small 2 0 (child small 1 1 (child small 0 1 (child small 2 1 (child small 1 1 (child small 0 0 (child small 2 0 (child small 1 0 (child small 0 1 (child small 2 1 (child small 1 0 (child small 0 1 aux)))))))))))))))) (by decide +kernel)
+
+theorem node101100011110011100 : Safe small (child small 2 0 (child small 1 0 (child small 0 1 (child small 2 1 (child small 1 1 (child small 0 0 (child small 2 0 (child small 1 1 (child small 0 1 (child small 2 1 (child small 1 1 (child small 0 0 (child small 2 0 (child small 1 0 (child small 0 1 (child small 2 1 (child small 1 0 (child small 0 1 lo)))))))))))))))))) (child small 2 0 (child small 1 0 (child small 0 1 (child small 2 1 (child small 1 1 (child small 0 0 (child small 2 0 (child small 1 1 (child small 0 1 (child small 2 1 (child small 1 1 (child small 0 0 (child small 2 0 (child small 1 0 (child small 0 1 (child small 2 1 (child small 1 0 (child small 0 1 aux)))))))))))))))))) :=
+  valid_safe small cap.pre (.split 0 (.split 1 (.split 2 (.leaf 180562915693 244659906) (.split 0 (.leaf 1 0) (.split 1 (.leaf 314083553775 489852391) (.leaf 548240464445 942941353)))) (.split 2 (.split 0 (.leaf 18321062585 13123196) (.leaf 92799619501 175701186)) (.split 0 (.leaf 476343352900 738492879) (.leaf 902764771823 1729369003)))) (.split 1 (.split 2 (.split 0 (.leaf 1028245431567 2475271729) (.leaf 723607213150 1485396061)) (.split 0 (.leaf 423732595727 1014280457) (.leaf 29962185101 61669774))) (.leaf 114317449011 298872581)))
+      (child small 2 0 (child small 1 0 (child small 0 1 (child small 2 1 (child small 1 1 (child small 0 0 (child small 2 0 (child small 1 1 (child small 0 1 (child small 2 1 (child small 1 1 (child small 0 0 (child small 2 0 (child small 1 0 (child small 0 1 (child small 2 1 (child small 1 0 (child small 0 1 lo)))))))))))))))))) (child small 2 0 (child small 1 0 (child small 0 1 (child small 2 1 (child small 1 1 (child small 0 0 (child small 2 0 (child small 1 1 (child small 0 1 (child small 2 1 (child small 1 1 (child small 0 0 (child small 2 0 (child small 1 0 (child small 0 1 (child small 2 1 (child small 1 0 (child small 0 1 aux)))))))))))))))))) (by decide +kernel)
+
+end T20.Bern.HullDegreeT2

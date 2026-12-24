@@ -1,0 +1,26 @@
+# Lean build output and downloaded dependencies
+.lake/
+
+# LaTeX build output
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# Local files
+__pycache__/
+*.pyc
+.DS_Store
+
+# Certificates/unpack.py unpacks the archives Certificates/**/*.tar.xz: the generated Lean modules into
+# LeanCode/T20, where the file LeanCode/T20/.gitignore lists them, and the tables into these folders.
+/cap/
+/checks/
+/upstream/
+/work/
+*.part

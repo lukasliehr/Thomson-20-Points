@@ -1,0 +1,39 @@
+import T20.FaceQueueComplete
+import T20.FaceQueueFactors00
+import T20.FaceQueueFactors01
+import T20.FaceQueueFactors02
+import T20.FaceQueueFactors03
+import T20.FaceQueueFactors04
+import T20.FaceQueueFactors05
+import T20.FaceQueueFactors06
+import T20.FaceQueueFactors07
+import T20.FaceQueueFactors08
+import T20.FaceQueueFactors09
+import T20.FaceQueueFactors10
+import T20.FaceQueueFactors11
+import T20.FaceQueueFactors12
+import T20.FaceQueueFactors13
+import T20.FaceQueueFactors14
+import T20.FaceQueueFactors15
+import T20.FaceQueueFactors16
+import T20.FaceQueueFactors17
+import T20.FaceQueueFactors18
+import T20.FaceQueueFactors19
+import T20.FaceQueueFactors20
+import T20.FaceQueueFactors21
+import T20.FaceQueueFactors22
+import T20.FaceQueueFactors23
+import T20.FaceQueueFactors24
+import T20.FaceQueueFactors25
+import T20.FaceQueueFactors26
+import T20.FaceQueueFactors27
+import T20.FaceQueueFactors28
+import T20.FaceQueueFactors29
+import T20.FaceQueueFactors30
+import T20.FaceQueueFactors31
+import T20.FaceQueueFactors32
+namespace T20.FaceQueue
+set_option maxRecDepth 100000
+theorem all_trace_angle : AllFactors batches := fbAppend groupFactors0 (fbAppend groupFactors1 (fbAppend groupFactors2 (fbAppend groupFactors3 (fbAppend groupFactors4 (fbAppend groupFactors5 (fbAppend groupFactors6 (fbAppend groupFactors7 (fbAppend groupFactors8 (fbAppend groupFactors9 (fbAppend groupFactors10 (fbAppend groupFactors11 (fbAppend groupFactors12 (fbAppend groupFactors13 (fbAppend groupFactors14 (fbAppend groupFactors15 (fbAppend groupFactors16 (fbAppend groupFactors17 (fbAppend groupFactors18 (fbAppend groupFactors19 (fbAppend groupFactors20 (fbAppend groupFactors21 (fbAppend groupFactors22 (fbAppend groupFactors23 (fbAppend groupFactors24 (fbAppend groupFactors25 (fbAppend groupFactors26 (fbAppend groupFactors27 (fbAppend groupFactors28 (fbAppend groupFactors29 (fbAppend groupFactors30 (fbAppend groupFactors31 (groupFactors32))))))))))))))))))))))))))))))))
+#print axioms all_trace_angle
+end T20.FaceQueue
