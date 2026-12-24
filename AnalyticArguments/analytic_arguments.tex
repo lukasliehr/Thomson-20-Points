@@ -1,0 +1,935 @@
+\documentclass[reqno,a4paper,11pt]{amsart}
+
+\addtolength{\hoffset}{-0.6cm}
+\addtolength{\textwidth}{1.2cm}
+
+\numberwithin{equation}{section}
+
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath, amsthm, amssymb}
+\usepackage{mathtools}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\hypersetup{hidelinks,pdftitle={The Thomson problem for twenty points: the arguments of the proof}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+
+\emergencystretch=2em
+
+\def\R{{\mathbb R}}
+\newcommand{\Sph}{\mathbb{S}}
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\file}[1]{\nolinkurl{#1}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\Xs}{X^*}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\e}{\varepsilon}
+
+\begin{document}
+
+\title[The Thomson problem for twenty points]{The Thomson problem for twenty points:\\ the arguments of the proof}
+\date{December 2026}
+
+\begin{abstract}
+The two poles and the corners of six equilateral triangles, two above the equator, two below it and two on it, give the unique minimizer, up to orthogonal maps and relabelling, of the Coulomb energy of twenty points on the sphere. Its symmetry group is the group $D_{3h}$ with twelve elements, and its convex hull is a polyhedron with $54$ edges and $36$ triangular faces. We give the arguments of the proof verified in Lean. They include the use of the equilibrium equations in the energy bounds, the passage from pairs of near points to the triangulated convex hull of a minimizer, the enumeration of the triangulations, and the proof that a configuration near the indicated one minimizes the energy. We state what is checked by the certificates and give the names of the corresponding theorems of Lean.
+\end{abstract}
+
+\maketitle
+
+\section{The theorem}\label{sec:theorem}
+
+Let $x=(x_0,\dots,x_{19})$ be a configuration of twenty distinct points on the unit sphere $\Sph^2$ in $\R^3$. The Thomson problem asks which $x$ minimize the energy
+\[
+ E(x)=\sum_{i<j}\frac{1}{|x_i-x_j|}.
+\]
+We number the points from $0$ to $19$, as in the Lean files. Two configurations $x$ and $y$ are \emph{congruent} if there are an orthogonal map $U$ of $\R^3$ and a permutation $\sigma$ of the twenty labels with $y_i=Ux_{\sigma(i)}$ for all $i$. A \emph{symmetry} of $x$ is an orthogonal map that maps the set of its points onto itself. The symmetries of a configuration form a group, its \emph{symmetry group}. A \emph{face} of $x$ is a set $S\neq\emptyset$ of labels for which there are a vector $u\neq0$ and a number $c$ such that $\ip{u}{x_i}\leq c$ for all $i$ and $\ip{u}{x_i}=c$ exactly for $i\in S$: the plane $\ip{u}{y}=c$ has all points of $x$ on one side and contains those with a label in $S$.
+
+\emph{The configuration.} For a height $z\in[-1,1]$, a longitude $\varphi$ and $j\in\{0,1,2\}$ let
+\[
+ \kappa_j(z,\varphi)=\Bigl(\sqrt{1-z^2}\,\cos\bigl(\varphi+\tfrac{2\pi j}{3}\bigr),\ \sqrt{1-z^2}\,\sin\bigl(\varphi+\tfrac{2\pi j}{3}\bigr),\ z\Bigr).
+\]
+The points $\kappa_0,\kappa_1,\kappa_2$ are the corners of an equilateral triangle in the plane at the height $z$. For three numbers $a,b,c$ in $(0,1)$ let $X(a,b,c)$ consist of the two poles and of the corners of the six triangles of Table~\ref{tab:shape}. The two triangles at the heights $\pm b$ are turned by $\pi/3$ against those at the heights $\pm a$. The two triangles on the equator arise from each other by the reflection $(u,v,w)\mapsto(u,-v,w)$.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lccrr@{}}
+\toprule
+points&height&longitude $\varphi$&labels $i$&labels $i'$\\
+\midrule
+north pole&$1$&--&$4$&$0$\\
+south pole&$-1$&--&$13$&$1$\\
+triangle&$a$&$\pi/3$&$2,10,7$&$2,3,4$\\
+triangle&$-a$&$\pi/3$&$19,14,5$&$5,6,7$\\
+triangle&$b$&$0$&$9,11,3$&$8,9,10$\\
+triangle&$-b$&$0$&$0,18,8$&$11,12,13$\\
+triangle&$0$&$\arccos c$&$15,16,12$&$14,15,16$\\
+triangle&$0$&$-\arccos c$&$6,17,1$&$17,18,19$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The configuration $X(a,b,c)$: the labels $i$ in the proof and the labels $i'$ in the statement of \file{Showcase.lean}, for each triangle in the order $j=0,1,2$.}\label{tab:shape}
+\end{table}
+
+\emph{Two numberings.} The labels $i$ of Table~\ref{tab:shape} are those of the certificates and of the Lean files of the proof. The statement of \file{Showcase.lean} lists the points in the order of the rows of the table and uses the labels $i'$. This note uses the labels $i$ in Section~\ref{sec:reference} and the labels $i'$ in Section~\ref{sec:polyhedron}; no other section depends on the numbering. Assertions (a) to (e) of the theorem below do not depend on it either, and assertion (f) refers to the labels $i'$.
+
+The following decimals specify the three numbers and an interval for the minimum of the energy. The two lines of digits of each number are to be read as one number.
+\begingroup\small
+\begin{align*}
+ a_0&=0.69348588525421127283596001849358544372025984381211\\[-2pt]
+    &\phantom{=0.}84782234092981714812106280243170553656519499804392,\\
+ b_0&=0.54222227573038743830567876622950760465395865136346\\[-2pt]
+    &\phantom{=0.}72619918073420786647249947383105140215622456633118,\\
+ c_0&=0.81923656381994021645075746417070789111771946931502\\[-2pt]
+    &\phantom{=0.}58290479297889975481116926715685204924069593581838,\\
+ E_0&=150.88156833375650338840139772019395309427967060738236\\[-2pt]
+    &\phantom{=150.}94265339459040518099651010769682492552224304702352.
+\end{align*}
+\endgroup
+
+\begin{theorem}[The Thomson problem for $20$ points]\label{thm:main}
+There are numbers $a,b,c$ such that $\Xs=X(a,b,c)$ consists of twenty distinct points of $\Sph^2$ and has the following properties.
+\begin{enumerate}
+\item[(a)] $|a-a_0|,\ |b-b_0|,\ |c-c_0|\leq 10^{-100}$.
+\item[(b)] The point $(a,b,c)$ is the only point of the box $Q=[0.693,0.694]\times[0.542,0.543]\times[0.819,0.820]$ at which the three partial derivatives of $(u,v,w)\mapsto E(X(u,v,w))$ vanish.
+\item[(c)] $E_0<E(\Xs)<E_0+10^{-100}$.
+\item[(d)] For every configuration $x$ of twenty distinct points of $\Sph^2$ we have $E(x)\geq E(\Xs)$. Equality holds if and only if $x$ is congruent to $\Xs$.
+\item[(e)] The symmetry group of $\Xs$ has twelve elements. They are the maps
+\[
+ (u,v,w)\longmapsto \varrho^k(u,\,s v,\,t w),\qquad k\in\{0,1,2\},\quad s,t\in\{1,-1\},
+\]
+where $\varrho$ is the rotation by the angle $2\pi/3$ about the axis through the poles.
+\item[(f)] With the labels $i'$ of Table~\ref{tab:shape}, the faces of $\Xs$ are the twenty sets $\{i\}$, the $54$ sets $\{i,j\}$ of the pairs of the list \eqref{eq:edges} and the $36$ sets $\{i,j,k\}$ of the triples of the list \eqref{eq:tri} of Section~\ref{sec:polyhedron}.
+\end{enumerate}
+\end{theorem}
+
+The group of (e) is the group $D_{3h}$ of a prism over an equilateral triangle. It contains the reflection in the plane of the equator and three reflections in planes through the poles. By (d) a minimizer $x$ has the form $x_i=U\Xs_{\sigma(i)}$, and its symmetry group consists of the maps $USU^{-1}$ for the twelve symmetries $S$ of $\Xs$.
+
+By (f) the convex hull of $\Xs$ is a polyhedron whose vertices are the twenty points, with $54$ edges and $36$ faces, all of which are triangles. The two poles and the six points at the heights $\pm b$ lie on six edges, and the other twelve points lie on five.
+
+In Lean the theorem is \lean{Thomson20.thomson_20_points}. The file \file{Showcase.lean} states it with Mathlib alone: the Euclidean space $\R^3$ with its norm and inner product, finite sums, derivatives, linear isometries and permutations. The file \file{Showcase_WithProofs.lean} contains the same statement with its proof. The library proves (a) to (e) as the theorem \lean{T20.complete} of the file \file{LeanCode/T20/Complete.lean}, for the labels $i$, and the statement that gives (f) as the theorem \lean{T20.Polyhedron.polyhedron_of_close} of the file \file{LeanCode/T20/Polyhedron.lean}. The proof uses no hypothesis on the points of a minimizer other than that they are distinct and lie on the unit sphere.
+
+\emph{The two parts of the proof.}
+The first part is a statement about a neighbourhood of one configuration. We show that $E(X(u,v,w))$ has exactly one critical point in the box $Q$, that the resulting configuration $\Xs$ is in equilibrium, and that every configuration in the neighbourhood has at least the energy of $\Xs$, with equality only for its images under orthogonal maps. The precision in (a) and (c) comes from the same calculation. Assertion (f) follows from (a) alone (Section~\ref{sec:polyhedron}).
+
+For the second part we have to find every global minimizer in this neighbourhood after relabelling. A minimizer is in equilibrium. The equilibrium equations give identities which can be added to an inequality for the energy, and with their help we obtain restrictions on the distances of a minimizer. These restrictions describe its convex hull: a triangulation of the boundary of the hull is one of $33\,493$ triangulations of the sphere. Energy estimates exclude all of them but one, and for the remaining one they give precisely the assertion about the neighbourhood.
+
+\section{The neighbourhood and the two comparisons}\label{sec:two}
+
+Write
+\[
+ t_{ij}(x)=\ip{x_i}{x_j},\qquad r_{ij}(x)=|x_i-x_j|,\qquad
+ f(t)=(2-2t)^{-1/2}.
+\]
+Then $r_{ij}^2=2-2t_{ij}$ and $E(x)=\sum_{i<j}f(t_{ij})$. We call $t_{ij}$ the \emph{product} of the points $x_i$ and $x_j$. The number
+\begin{equation}\label{eq:U}
+ U=150.881568334
+\end{equation}
+is slightly larger than $E_0+10^{-100}$. All exclusions below prove that an energy exceeds $U$.
+
+Let $g(x)=(t_{ij}(x))_{i<j}\in\R^{190}$ be the vector of the products, with the Euclidean norm. Let $P$ be the configuration obtained from an explicit table of integers by normalizing its twenty rows; it agrees with $\Xs$ up to rounding, and $|g(\Xs)_{ij}-g(P)_{ij}|<10^{-9}$ for all pairs. The neighbourhood is
+\[
+ \cN=\{x:\ |g(x)-g(P)|\leq 0.005658\}.
+\]
+The labels in $g$ are fixed. To say that $x$ lies in $\cN$ after relabelling means that $(x_{\sigma(i)})_i\in\cN$ for some permutation $\sigma$. The norm $|g(x)-g(P)|$ is \lean{T20.Local.gramDistance} in Lean.
+
+For a configuration $x$ and a label $i$ put
+\begin{equation}\label{eq:force}
+ B_i(x)=\sum_{j\neq i}r_{ij}^{-3}\bigl(x_j-t_{ij}x_i\bigr) .
+\end{equation}
+This is the tangential part of the force on $x_i$. We say that $x$ is \emph{in equilibrium} if $B_i(x)=0$ for all $i$.
+
+\begin{theorem}[Local comparison]\label{thm:local}
+There are $a,b,c$ with \textup{(a)}, \textup{(b)}, \textup{(c)} and \textup{(e)} of Theorem~\ref{thm:main} for $\Xs=X(a,b,c)$. If $x\in\cN$, then there is an orthogonal map $V$ with
+\begin{equation}\label{eq:growth}
+ E(x)\ \geq\ E(\Xs)+\frac{2}{1000}\sum_i|Vx_i-\Xs_i|^2 .
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Global comparison]\label{thm:global}
+Every configuration in equilibrium with energy at most $U$ lies in $\cN$ after relabelling.
+\end{theorem}
+
+\begin{proof}[Proof of \textup{(a)} to \textup{(e)} of Theorem~\ref{thm:main} from the two comparisons]
+A global minimizer exists. Indeed, if $E(x)\leq E(\Xs)$, then every distance is at least $1/E(\Xs)$, since its reciprocal is one of the positive summands of the energy. The configurations of unit vectors with these lower bounds for the distances form a compact set on which the energy is continuous. It contains $\Xs$. The minimum on this set is a global minimum, since every configuration outside the set has a larger energy.
+
+Let $x$ be a global minimizer. For a tangent vector $v$ at $x_i$ move $x_i$ along the curve $(x_i+sv)/|x_i+sv|$. Since $f'=f^3$, the derivative of the energy at $s=0$ is $\ip{B_i(x)}{v}$. It vanishes for all $v$, so $x$ is in equilibrium. Moreover $E(x)\leq E(\Xs)<U$. By Theorem~\ref{thm:global}, $x$ lies in $\cN$ after relabelling, and \eqref{eq:growth} gives $E(x)\geq E(\Xs)$, with equality only if $x$ is congruent to $\Xs$. So $E(x)=E(\Xs)$, the configuration $\Xs$ is a global minimizer, and every global minimizer is congruent to it. Conversely, congruence preserves the energy.
+\end{proof}
+
+Existence is \lean{T20.exists_minimizer}, and the equilibrium of a minimizer is \lean{T20.stationary_of_minimizes}. The assertion of Theorem~\ref{thm:global} is the proposition \lean{T20.GlobalLocalization}. The deduction just given is \lean{T20.global_comparison} together with \lean{T20.showcase_of_localization}. Note that Theorem~\ref{thm:global} concerns configurations in equilibrium. An arbitrary configuration with an energy close to the minimum need not satisfy the identities that are used in its proof.
+
+\section{The configuration and the local comparison}\label{sec:local}
+
+\subsection{The critical point}
+
+Put $F(u,v,w)=E(X(u,v,w))$ on the box $Q$. Differentiating the rows of the configuration and inserting them into the derivatives of $f$ one obtains formulas for the gradient and the second derivative matrix of $F$. Interval arithmetic with rational end points shows two facts. First,
+\begin{equation}\label{eq:hess}
+ \sum_{k,l}\partial_k\partial_l F(q)\,d_k d_l\ \geq\ |d|^2\qquad\text{for all }q\in Q,\ d\in\R^3 .
+\end{equation}
+Secondly, there is an explicit point $m\in Q$ with coordinates of $108$ decimal places, whose distance from the boundary of $Q$ is more than $10^{-4}$, and $|\nabla F(m)|\leq10^{-104}$.
+
+By \eqref{eq:hess} we have $F(q)\geq F(m)+\ip{\nabla F(m)}{q-m}+\frac12|q-m|^2$ on $Q$. So the minimum of $F$ on $Q$ is attained close to $m$, hence in the interior, and its gradient vanishes there. If $q$ is a point of $Q$ with $\nabla F(q)=0$, then integration of \eqref{eq:hess} along the segment from $m$ to $q$ gives $|q-m|^2\leq|\nabla F(m)|\,|q-m|$, and $|q-m|\leq10^{-104}$. The same argument for two critical points shows that they are equal. This proves (a) and (b), and evaluation of the energy with $a$, $b$, $c$ within $10^{-104}$ of $m$ proves (c). The theorems are \lean{T20.Numeric.verified_critical_root} and \lean{T20.Numeric.energy_at_root_box}.
+
+\subsection{Equilibrium}
+
+The equation $\nabla F(a,b,c)=0$ consists of three equations, whereas equilibrium consists of $B_i(\Xs)=0$ for twenty points. The other equations follow from symmetry (\lean{T20.stationary_of_restricted_critical}). Let $G$ be the group of the twelve maps of (e). By Table~\ref{tab:shape} each of these maps permutes the points of $X(a,b,c)$, and by \eqref{eq:force} it carries $B_i$ to the vector at the image of the point $i$.
+
+At a pole the vector $B_i$ is tangential and fixed by $\varrho$, so it is zero. A point at the height $\pm a$ or $\pm b$ is fixed by a reflection in a plane through the poles, so its vector $B_i$ lies in this plane and is a multiple of the derivative of the point with respect to its height. A point on the equator is fixed by the reflection in the plane of the equator, so its vector is a multiple of the derivative of the point with respect to its longitude. The group permutes the six points at the heights $\pm a$, and also those at the heights $\pm b$ and those on the equator. Therefore each of the three partial derivatives of $F$ is six times the inner product of one vector $B_i$ with a derivative of $x_i$ that is not zero. If the partial derivatives vanish, then so do all the vectors $B_i$.
+
+\subsection{There are no further symmetries}
+
+Let $R$ be a symmetry of $\Xs$. We use three points: the north pole $n$ and the corners $p,q$ with $j=0,1$ of the triangle at the height $b$. Their products are $\ip{n}{p}=\ip{n}{q}=b$, and the three vectors are linearly independent, so $R$ is determined by $Rn$, $Rp$, $Rq$. These are three points of $\Xs$, with $Rp\neq Rq$, and the products of $Rn$ with $Rp$ and with $Rq$ are equal to $b$.
+
+For the configuration $\Xs$ the pairs of points with the product $b$ can be read off from the decimal numbers, since the other products differ from $b$ by more than the possible error. They are the six pairs of a pole and a corner of the triangle at the height $b$ or $-b$ on the same side of the equator. So there are twelve triples $(n',p',q')$ of points with $\ip{n'}{p'}=\ip{n'}{q'}=b$ and $p'\neq q'$: two choices for $n'$ and six for the ordered pair $(p',q')$. The twelve maps of $G$ give twelve different triples. Hence $R\in G$. This is (e). In Lean the statement that a symmetry is determined by the three images is \lean{T20.landmark_ext}, the count of the triples is \lean{T20.frame_complete}, and the conclusion is \lean{T20.candidate_symmetry}.
+
+\subsection{The alignment}\label{sec:align}
+
+Let $x\in\cN$. Then $\delta=|g(x)-g(\Xs)|<0.00566$. The energy does not change when we replace $x$ by an orthogonal image, so we first choose this image. Maximize $\sum_i\ip{\Xs_i}{Vx_i}$ over the compact group of the orthogonal maps $V$, and let $y=(Vx_i)_i$ be the image for a map at which the maximum is attained. Then the matrix
+\[
+ S=\sum_i y_i\,(\Xs_i)^{\mathsf T}
+\]
+is symmetric and positive semidefinite. To see this, rotate $y$ in a coordinate plane by an angle $s$. The derivative at $s=0$ is the difference of two entries of $S$ in positions symmetric to the diagonal, and it vanishes. The reflection in the plane perpendicular to a unit vector $u$ changes the sum by $-2u^{\mathsf T}Su$, which cannot be positive. See \lean{T20.Local.Align.exists_align}.
+
+Put $d_i=y_i-\Xs_i$, $D=\sum_i|d_i|^2$, $M=\sum_i d_id_i^{\mathsf T}$, $R=\sum_i\Xs_i(\Xs_i)^{\mathsf T}$ and $T=S-R$. These are symmetric $3\times3$ matrices, and $R\geq\rho I$ with $\rho=6.64$. The diagonal entries of the two Gram matrices agree, and expanding the squares of the differences of their entries gives
+\begin{align*}
+ 2\delta^2&=\tr\bigl(2MR+2T^2+4MT+M^2\bigr)\\
+ &=\tr\bigl((M+\tfrac43T)^2\bigr)+\tfrac29\tr(T^2)+\tfrac43\tr(MS)+\tfrac23\tr(MR) .
+\end{align*}
+The first three terms on the right are nonnegative and $\tr(MR)\geq\rho D$. So $D\leq3\delta^2/\rho$, which is less than $\rho$. This bound can be improved. Rewrite the same identity as
+\[
+ \delta^2=\tr\bigl(MR+(T+M)^2-\tfrac12M^2\bigr)\ \geq\ D\Bigl(\rho-\frac D2\Bigr),
+\]
+where we used $\tr(M^2)\leq(\tr M)^2=D^2$. The right side increases for $D<\rho$ and exceeds $0.00566^2$ at $D=5\cdot10^{-6}$. Hence
+\begin{equation}\label{eq:Dsmall}
+ D<5\cdot10^{-6} .
+\end{equation}
+The two inequalities are \lean{T20.Local.Align.procrustes}.
+
+\subsection{The increase of the energy}\label{sec:increase}
+
+For a pair $i<j$ write $s=\ip{\Xs_i}{\Xs_j}$, $u=|\Xs_i-\Xs_j|$, $v=|y_i-y_j|$, $w=v/u$,
+\[
+ L=\ip{\Xs_i}{d_j}+\ip{\Xs_j}{d_i},\qquad q=\ip{d_i}{d_j},\qquad \Delta=\ip{y_i}{y_j}-s .
+\]
+Then $\Delta=L+q=\frac12u^2(1-w^2)$, and one checks that
+\[
+ \frac1v=\frac1u+\frac{\Delta}{u^3}+\frac{2(w+2)}{w(1+w)^2}\cdot\frac{\Delta^2}{u^5} .
+\]
+For $\Xs$ we have $u^2\geq0.61$ for all pairs, and $|\Delta|\leq\delta<0.00566$. So $w<1.0093$. The coefficient of $\Delta^2/u^5$ decreases in $w$, hence it exceeds $1.477$. Completing a square,
+\[
+ 1.477\,(L+q)^2\ \geq\ 1.474\,L^2-726\,q^2 .
+\]
+
+We sum over the pairs. Since $\Xs$ and $y$ consist of unit vectors, $\ip{\Xs_i}{d_i}=-\frac12|d_i|^2$. The equilibrium of $\Xs$, multiplied by $d_i$ and summed over $i$, gives
+\[
+ \sum_{i<j}\frac{L}{u^3}=-\sum_{i<j}\frac{s\,(|d_i|^2+|d_j|^2)}{2u^3} .
+\]
+The symmetry of $S$ says that $\sum_i\Xs_i\times d_i=0$. Consider the quadratic form
+\[
+ \mathcal B(d)=1000\sum_i\ip{\Xs_i}{d_i}^2+\Bigl|\sum_i\Xs_i\times d_i\Bigr|^2
+ +\sum_{i<j}\Bigl(\frac{q-\frac s2(|d_i|^2+|d_j|^2)}{u^3}+1.474\,\frac{L^2}{u^5}\Bigr)
+\]
+in the sixty coordinates of $d=(d_i)_i$. Its first term is $250\sum_i|d_i|^4\leq250D^2$ for our $d$, and its second term is zero. Moreover $u^{-5}<3.5$ and $\sum_{i<j}q^2\leq\frac12D^2$. So
+\begin{equation}\label{eq:increase}
+ E(y)-E(\Xs)\ \geq\ \mathcal B(d)-(250+726\cdot1.75)D^2 .
+\end{equation}
+
+The certificate shows that $\mathcal B(d)\geq0.010\,|d|^2$ for all $d\in(\R^3)^{20}$. The two artificial terms in $\mathcal B$ make this possible: without them the form would vanish on infinitesimal rotations and could be negative in radial directions. With \eqref{eq:Dsmall} the right side of \eqref{eq:increase} is at least $(0.010-0.0077)D>0.002D$. This proves Theorem~\ref{thm:local}; it is \lean{T20.Local.candidate_growth}.
+
+\emph{The check of the quadratic form.} The matrix of $\mathcal B-0.0105\,|d|^2$ has order $60$. Its entries are enclosed in intervals with rational end points, multiplied by $2^{30}$ and rounded to an integral matrix $\Gamma$. The certificate supplies a triangular integral matrix $\Lambda$ for which $J=2^{22}\Gamma-\Lambda\Lambda^{\mathsf T}$ satisfies $J_{ii}>59\cdot2^{33}$ and $|J_{ij}|\leq2^{33}$ for $i\neq j$. From $2|z_iz_j|\leq z_i^2+z_j^2$ it follows that $J$, and with it $\Gamma$, is positive definite. The error of the rounding is smaller than $0.0005\,|d|^2$.
+
+\section{Inequalities for the energy}\label{sec:bounds}
+
+In the global part $x$ is a configuration in equilibrium with $E(x)\leq U$, and we write $t_{ij}$ for its products. All exclusions follow one scheme. Suppose that $x$ has some property which bounds its products. We find quantities that are nonnegative or zero for every configuration in equilibrium, and subtract them from the energy in such a way that the remaining expression is a sum of functions of one or three products, each of which is bounded below on the range of these products. If the resulting bound for $E(x)$ exceeds $U$, then the property is impossible.
+
+\subsection{Positive kernels}
+
+The Legendre polynomials $P_k$ and the powers of the tangential projections at a point give sums that are nonnegative.
+
+First, let $P_k$ be normalized by $P_k(1)=1$. The addition theorem for spherical harmonics expresses $P_k(\ip{x_i}{x_j})$ as an inner product of two vectors that depend on $x_i$ and on $x_j$. Hence for every positive semidefinite matrix $Z=(Z_{ij})$
+\begin{equation}\label{eq:legendre}
+ \sum_{i,j}Z_{ij}P_k(t_{ij})\geq0 .
+\end{equation}
+In particular one may take $Z_{ij}=1$, or matrices whose entries depend only on classes to which the labels $i$ and $j$ belong.
+
+Secondly, fix a label $i$ and identify the tangent plane at $x_i$ with the complex plane. Let $\zeta_j$ be the projection of $x_j$. For $k\geq0$ and real functions $\phi_j$
+\begin{equation}\label{eq:rooted}
+ \Bigl|\sum_{j\neq i}\phi_j(t_{ij})\,\zeta_j^{\,k}\Bigr|^2=\sum_{j,l\neq i}\phi_j(t_{ij})\phi_l(t_{il})\,Q_k(t_{ij},t_{il},t_{jl})\geq0 ,
+\end{equation}
+where $Q_k(u,v,w)$ is the real part of $(\overline{\zeta_j}\zeta_l)^k$, a polynomial in the products $u=t_{ij}$, $v=t_{il}$, $w=t_{jl}$:
+\[
+ Q_0=1,\qquad Q_1=w-uv,\qquad Q_{k+1}=2(w-uv)Q_k-(1-u^2)(1-v^2)Q_{k-1} .
+\]
+Here too one can use several functions $\phi$ at a time and a positive semidefinite matrix of coefficients. The first kind of sums involves pairs of points and the second kind involves triples.
+
+\subsection{The use of equilibrium}
+
+The inner product of $B_i(x)=0$ with $x_j$ is
+\[
+ \sum_{l\neq i}f(t_{il})^3\bigl(t_{jl}-t_{ij}t_{il}\bigr)=0 .
+\]
+The summand with $l=j$ is $f(t_{ij})^3(1-t_{ij}^2)=\frac12(1+t_{ij})f(t_{ij})$. We multiply the equation by a function $\lambda(t_{ij})$ and sum over $j$:
+\begin{equation}\label{eq:stress}
+ \sum_{j\neq i}\lambda(t_{ij})\frac{(1+t_{ij})f(t_{ij})}{2}
+ +\sum_{\substack{j\neq l\\ j,l\neq i}}\lambda(t_{ij})f(t_{il})^3\bigl(t_{jl}-t_{ij}t_{il}\bigr)=0 .
+\end{equation}
+The function $\lambda$ is a polynomial that the certificate chooses. The sum can be added with either sign to an inequality for the energy. This is \lean{T20.stationary_weighted}. Many of the bounds below do not hold without it.
+
+\subsection{Distributing the terms over triples}
+
+There are $1140$ triples of labels, and each pair lies in $18$ of them. Subtract from $E(x)$ the sums \eqref{eq:legendre} and \eqref{eq:rooted} with suitable coefficients, and the left sides of \eqref{eq:stress}. A term that depends on two distinct products belongs to one triple. A term that depends on one product $t_{ij}$ is distributed over the $18$ triples that contain $i$ and $j$. The shares need not be equal, as long as their sum is the given term. This gives an inequality
+\begin{equation}\label{eq:triples}
+ E(x)\ \geq\ \sum_{i<j<l}A_{ijl}(t_{ij},t_{il},t_{jl})-A_0 ,
+\end{equation}
+where the constant $A_0$ comes from the diagonal terms of \eqref{eq:legendre}. If the products of $x$ lie in given intervals, then it suffices to bound each function $A_{ijl}$ from below on a box, intersected with the set where the Gram determinant
+\begin{equation}\label{eq:gram}
+ 1+2uvw-u^2-v^2-w^2
+\end{equation}
+is nonnegative. In most applications the labels are divided into a few classes, and there are only a few different functions $A_{ijl}$, each with its number of occurrences.
+
+\subsection{Marked points and an auxiliary direction}
+
+Two variants occur below.
+
+\emph{A marked pair.} Suppose that the hypothesis concerns two points $x_i$, $x_j$ with the product $t$. The equations of equilibrium at $x_i$ in the direction of $x_j$ and at $x_j$ in the direction of $x_i$ have the sum
+\[
+ (1+t)f(t)+\sum_{l\neq i,j}\Bigl((t_{jl}-t\,t_{il})f(t_{il})^3+(t_{il}-t\,t_{jl})f(t_{jl})^3\Bigr)=0 ,
+\]
+a relation between the products of the pair and the other points. In addition one can complete squares: the terms of \eqref{eq:rooted} at $x_i$ and $x_j$ are of the form $|v+v_0|^2$ with a vector $v_0$ that comes from the other point of the pair. The energy is then compared with a sum over the eighteen other points of a function of the products of such a point with $x_i$ and $x_j$.
+
+\emph{An auxiliary direction.} A statement about an arbitrary unit vector $n$ is a statement about twenty-one points of the sphere, of which the last one carries no charge. The sums \eqref{eq:legendre} and \eqref{eq:rooted} remain nonnegative when $n$ is included as a point. It has no term in the energy and no equation of equilibrium.
+
+\subsection{The polynomial inequalities}\label{sec:polynomial}
+
+After these preparations every certificate consists of inequalities for functions of one, two or three real variables on explicit boxes. The functions contain powers of the distances. For functions of one variable one uses the chord $r=\sqrt{2-2t}$ as the variable, so that $f(t)=1/r$, and clears the denominators. In three variables the powers of $f$ are first replaced by polynomials, with errors that are bounded by inequalities in one variable.
+
+The remaining inequalities are between polynomials. A polynomial $p$ of degree $n$ on $[0,1]$ can be written as
+\[
+ p(\xi)=\sum_{k=0}^n p_k\binom nk\xi^k(1-\xi)^{n-k} .
+\]
+The Bernstein polynomials on the right are nonnegative and have the sum $1$, hence $p\geq\min_kp_k$. The same holds for products of intervals. If the least coefficient is too small, one divides the box and repeats the test on the parts. In three variables one looks for a number $c\geq0$ such that the coefficients of $p$ minus $c$ times those of \eqref{eq:gram} are large enough. All coefficients are rational numbers, which are replaced by integers with a fixed denominator and rounded in the safe direction. The kernel of Lean evaluates the integers. The theorems on Bernstein coefficients and on rounding are proved once.
+
+\section{Distances, crossings and common neighbours}\label{sec:separation}
+
+From now on $x$ is a configuration in equilibrium with $E(x)\leq U$. This section contains the statements that are needed before we pass to the convex hull. Table~\ref{tab:events} lists properties that are excluded by \eqref{eq:triples}, with the resulting lower bounds for the energy, rounded down. We refer to its rows as (E1) to (E11).
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lp{88mm}r@{}}
+\toprule
+&excluded property&energy at least\\
+\midrule
+(E1)&a point has at most three products $\geq0.425$&$150.881715906$\\
+(E2)&a point has at least eight products $\geq0.415$&$150.896031126$\\
+(E3)&a point has at least seven products $\geq0.465$&$150.884779173$\\
+(E4)&two arcs with products $\geq0.425$ cross (Lemma~\ref{lem:cross})&$150.882114702$\\
+(E5)&all products with some unit vector $n$ are $\leq0.798$&$150.882263156$\\
+(E6)&all products with some unit vector $n$ are $\leq0.805$&$150.882072619$\\
+(E7)&three products at a point are $\geq0.69$, their mean is $\geq0.749$&$150.887385405$\\
+(E8)&two products at a point are $\geq0.74$, their mean is $\geq0.765$&$150.882635448$\\
+(E9)&some unit vector $n$ has five products $\geq0.790$&$150.905054669$\\
+(E10)&a vertex of the hull has nine or more neighbours (Section~\ref{sec:valence})&$150.894565800$\\
+(E11)&a vertex of the hull has eight neighbours (Section~\ref{sec:valence})&$150.882234118$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Properties excluded by three-point inequalities, for a configuration in equilibrium. All of the bounds exceed $U$.}\label{tab:events}
+\end{table}
+
+\subsection{Separation}
+
+\begin{theorem}\label{thm:sep}
+We have $t_{ij}<0.778$ for all $i\neq j$.
+\end{theorem}
+
+The first step does not use equilibrium. There are a polynomial $h=\sum_kh_kP_k$ with $h_k\geq0$ for $k\geq1$ and a number $\gamma>0$ such that $f\geq h$ on $[-1,1)$ and $f\geq h+\gamma$ on $[0.85,1)$. By \eqref{eq:legendre} the energy is at least $190h_0-10\sum_{k\geq1}h_k$, and by $\gamma$ more if one product is at least $0.85$. The latter number exceeds $U$. So all products are less than $0.85$ (\lean{T20.Separation.cap085}).
+
+Then the bound is lowered in five steps, from $0.85$ to $0.82$, $0.80$, $0.785$, $0.779$ and $0.778$. In each step one assumes that a pair has a product in the interval between the new bound and the old one, uses the old bound for all other products, and applies the inequality for a marked pair of Section~\ref{sec:bounds}. The coefficients depend linearly on the product of the marked pair. It is a contradiction in each case. The result is \lean{T20.Separation.cap0778}.
+
+We write $\beta=0.778$. As a consequence of (E7) and (E8) we have bounds for sums of products at a point: for distinct labels $i,j,k,l$
+\begin{equation}\label{eq:sums}
+ t_{ij}+t_{ik}<1.53,\qquad t_{ij}+t_{ik}+t_{il}<2.247 .
+\end{equation}
+Indeed, if the first sum were at least $1.53$, both terms would be at least $1.53-\beta>0.74$. The second assertion follows in the same way from $2.247-2\beta>0.69$.
+
+\subsection{Crossing arcs}
+
+We say that two points, or their labels, are \emph{in contact} if their product is at least $\alpha=0.425$. The contacts are the edges of the \emph{contact graph}. For two points that are not antipodal the \emph{arc} between them is the shorter arc of the great circle.
+
+\begin{lemma}\label{lem:cross}
+The arcs of two contacts without a common point do not intersect.
+\end{lemma}
+
+\begin{proof}
+Let $x_1,x_2$ and $x_3,x_4$ be two contacts whose arcs intersect, with the products $u$ and $v$. Put $p=(1+\alpha)/2$. A point of the intersection is a positive multiple of a convex combination $y=\frac{1+A}2x_1+\frac{1-A}2x_2$ and of a convex combination $z=\frac{1+C}2x_3+\frac{1-C}2x_4$, so that $\ip yz=|y||z|$. With $r=(1+u)/2$ we have $|y|^2=r+(1-r)A^2\geq p$, and similarly for $z$. On the other hand, $\ip yz$ is a mean of the products of the four sides $x_1x_3$, $x_1x_4$, $x_2x_3$, $x_2x_4$. So $|y||z|\leq\beta$, and all norms lie between $\sqrt p$ and $\beta/\sqrt p$. This gives $u,v\leq0.700$, and it shows that the weights of the end points are nearly equal: $|A|,|C|\leq0.267$. If one of the products of the four sides were less than $0.435$, then the mean would be too small. Thus the four sides $s_1,\dots,s_4$ lie in $[0.435,\beta]$.
+
+Finally we compare the mean of the sides with $|y||z|$. The four weights $\frac14(1\pm A)(1\pm C)$ differ from $\frac14$ by quantities of the size of $|A|+|C|$, and $|y||z|\geq p+0.1388\,(A^2+C^2+A^2C^2)$. The Cauchy--Schwarz inequality gives
+\begin{equation}\label{eq:crossing}
+ \sum_{k=1}^4\Bigl((s_k-p)+\frac{(s_k-p)^2}{4\cdot0.1388}\Bigr)\ \geq\ 0.850\,(u+v-2\alpha) .
+\end{equation}
+This is an inequality for six products of four marked points. A nonnegative multiple of it is subtracted from the energy in \eqref{eq:triples}, with four marked points and sixteen others. The result is (E4), a contradiction.
+\end{proof}
+
+{\sloppy In Lean the consequences of an intersection are the structure \lean{T20.GeometryDiagonal.Constraints}, and the lemma is \lean{T20.Crossing.no_meet}.\par}
+
+\subsection{Common neighbours in the contact graph}
+
+\begin{lemma}\label{lem:common}
+\textup{(i)} If $0.025\leq t_{ij}\leq0.56$, there is a label $l\neq i,j$ with $t_{il},t_{jl}\geq0.425$.
+
+\textup{(ii)} If $-0.040\leq t_{ij}\leq0.025$, there is a label $l\neq i,j$ with $t_{il},t_{jl}\geq0.435$.
+\end{lemma}
+
+For the proof one marks the pair $x_i,x_j$ and assumes that there is no such label. Then for each of the eighteen other points at least one of the two products with the marked points is less than the threshold. The interval for $t_{ij}$ is divided into short intervals. At the end points of each of them the certificate gives the coefficients of an inequality, and in between these are interpolated linearly. The statements are \lean{T20.Gap.RangeChecks.light}, \lean{T20.Gap.RangeChecks.heavy} and \lean{T20.Separation.common425}.
+
+\section{The convex hull of a minimizer}\label{sec:hull}
+
+\subsection{The triangulation}\label{sec:triangulation}
+
+Put $\eta=0.805$. By (E6) every unit vector $n$ has a product greater than $\eta$ with one of the points $x_i$. So the convex hull of $x$ contains the ball of radius $\eta$ about the origin, and every plane of a face of the hull has a distance $s>\eta$ from the origin. All points are vertices of the hull, since they lie on the sphere.
+
+A face of the hull could have more than three vertices. We divide such faces into triangles without adding vertices and obtain a triangulation of the boundary of the hull. We choose one and call it $T$. The radial projection from the origin maps it to a triangulation of the sphere with great circle arcs as edges. By Euler's formula $T$ has $54$ edges and $36$ triangles. The two end points of an edge of $T$ lie in a common supporting plane $\ip ny=s$. From $|x_i+x_j|\geq2s$ we get
+\begin{equation}\label{eq:edge}
+ t_{ij}\geq2s^2-1>2\eta^2-1=0.29605=:\ell\qquad\text{for every edge }\{i,j\}\text{ of }T .
+\end{equation}
+
+In Lean the triangulation is constructed from the faces of the hull. That it is a sphere with these numbers of edges and triangles is \lean{T20.CaseGeometry.Faceted.physical_sphere}.
+
+\begin{lemma}\label{lem:facial}
+Every cycle of length three in $T$ is the boundary of a triangle of $T$. Every vertex of $T$ has at least four neighbours.
+\end{lemma}
+
+\begin{proof}
+Let $A_1,A_2,A_3$ be the points of a cycle of length three. Their products are positive by \eqref{eq:edge}, and they are the corners of a small spherical triangle. Suppose that another point $z$ of the configuration lies in it. Then $z$ is a positive combination of the $A_i$, hence $p_i=\ip z{A_i}>0$, and the three directions at $z$ towards the $A_i$ enclose three angles with the sum $2\pi$.
+
+We estimate these angles from above. Take a side, say $A_1A_2$. It lies in a supporting plane $\ip ny=s$ with $|n|=1$ and $s>h=0.798$, and $r=\ip nz\leq s$. The angle at $z$ between the directions towards $A_1$ and towards $n$ has the cosine
+\[
+ \frac{s-rp_1}{\sqrt{(1-r^2)(1-p_1^2)}}\ \geq\ c(p_1),\qquad
+ c(p)=\begin{cases}
+ \sqrt{(h^2-p^2)/(1-p^2)},&p\leq h^2,\\[3pt]
+ \dfrac h{\sqrt{1-h^2}}\sqrt{\dfrac{1-p}{1+p}},&p\geq h^2 .
+ \end{cases}
+\]
+This is the minimum over $r\leq s$ and $s\geq h$. So the angle at $z$ between $A_1$ and $A_2$ is at most $\omega(p_1)+\omega(p_2)$ with
+\begin{equation}\label{eq:omega}
+ \omega(p)=\arccos c(p) .
+\end{equation}
+Adding the three sides we obtain $\omega(p_1)+\omega(p_2)+\omega(p_3)\geq\pi$.
+
+The function $\omega$ is increasing and all products are less than $\beta=0.778$. So each $\omega(p_i)$ is at least $\pi-2\omega(\beta)$, and this implies $p_i>0.69$. The cosine is concave on $[0,\pi/2]$, so the mean of the three numbers $c(p_i)$ is at most $\cos(\pi/3)=\frac12$. On $[0.69,\beta]$ the function $c$ is concave, hence it is at least the linear function with the same values at the end points. This linear function is decreasing and is greater than $\frac12$ at $0.749$. Therefore the mean of the $p_i$ is greater than $0.749$, which contradicts (E7).
+
+So the small side of the cycle contains no other vertex, and it is a triangle of $T$. If a vertex had only three neighbours, these would form a cycle of length three. It would bound a triangle of $T$, and $T$ would have only four vertices.
+\end{proof}
+
+By the lemma, the neighbours of a vertex, in their cyclic order, form a cycle in which only consecutive vertices are adjacent. The lemma consists of the theorems \lean{T20.CaseGeometry.Faceted.all_faces} and \lean{T20.CaseGeometry.Faceted.lower_degree}.
+
+\subsection{Contacts that are not edges}
+
+A contact need not be an edge of $T$. The next lemma describes how this can happen.
+
+\begin{lemma}\label{lem:missing}
+Let $\{i,j\}$ be a contact that is not an edge of $T$. Then $t_{ij}<0.445$, and there is an edge $\{k,l\}$ of $T$ such that $\{i,k,l\}$ and $\{j,k,l\}$ are triangles of $T$. Moreover
+\[
+ 0.3946<t_{kl}<0.425,\qquad t_{ik},\,t_{il},\,t_{jk},\,t_{jl}>0.4901 .
+\]
+\end{lemma}
+
+\begin{proof}
+Put $p=(1+t_{ij})/2\geq0.7125$. Convex combinations of $x_i$ and $x_j$ have at least the norm $\sqrt p>\beta$. If a point $x_k$ were on the arc from $x_i$ to $x_j$, its product with such a combination would be the norm of the combination, and also a mean of $t_{ik}$ and $t_{jk}$, which is less than $\beta$. So the arc contains no other point, and it crosses an edge $\{k,l\}$ of $T$. There are weights with
+\[
+ y=\tfrac{1+A}2x_i+\tfrac{1-A}2x_j,\qquad z=\tfrac{1-C}2x_k+\tfrac{1+C}2x_l=\kappa y,\qquad\kappa\geq1 .
+\]
+Here $\kappa\geq1$, because $y$ lies in the hull and $z$ on its boundary. By Lemma~\ref{lem:cross} the edge $\{k,l\}$ is not a contact, that is, $t_{kl}<0.425$.
+
+Let $s=|A|$, $c=|C|$, $\sigma=0.765$ and $r=|y|^2=p+(1-p)s^2$. By \eqref{eq:sums} a mean of two products at one point with the weights $\frac{1\pm c}2$ is at most $\sigma+(\beta-\sigma)c$. We apply this in two ways. The point among $x_i,x_j$ with the larger weight has the product $\kappa(p+(1-p)s)$ with $z$, hence
+\[
+ p+(1-p)s\leq\sigma+(\beta-\sigma)c .
+\]
+This gives $s<\frac14$. The point among $x_k,x_l$ with the larger weight has the product $(\kappa^2r+c)/(1+c)$ with $z$, and at most $\kappa e$ with $e=\sigma+(\beta-\sigma)s$. Solving for $c$ and using $\kappa\geq1$ we find
+\begin{equation}\label{eq:cbound}
+ c\leq\frac{e-r}{1-e},\qquad\text{and}\qquad r\leq p_0+(1-p_0)c^2\quad\text{with }p_0=0.7125,
+\end{equation}
+where the second inequality expresses $t_{kl}<0.425$. For $t_{ij}\geq0.445$ the two inequalities \eqref{eq:cbound} contradict each other for all $s\in[0,\frac14]$. So $t_{ij}<0.445$.
+
+For the products of the sides let $\varrho\geq(1-c)/2$ be the weight of $x_k$ in $z$. We have $\ip{x_j}z\geq p-(1-p)s$ and $\ip{x_i+x_j}z=2\kappa p\geq2p$. Together with $t_{jl}\leq\beta$, $t_{il}+t_{jl}\leq2\sigma$ and $t_{ik}\leq\beta$ this gives
+\begin{equation}\label{eq:side}
+ t_{jk}\ \geq\ \max\Bigl\{\beta-\frac{\beta-p+(1-p)s}{\varrho},\ 2\sigma-\beta-\frac{2(\sigma-p)}{\varrho}\Bigr\} .
+\end{equation}
+The same holds for the other three sides. The product of the crossed edge is at least $2(r-c^2)/(1-c^2)-1$. Inserting \eqref{eq:cbound} and dividing $[0,\frac14]$ into $2500$ intervals one obtains the bounds $0.4901$ and $0.3946$ for $t_{ij}\geq0.425$.
+
+In particular the sides are contacts with products above $0.445$. By what has been proved, they are edges of $T$. Hence $\{i,k,l\}$ and $\{j,k,l\}$ are cycles of length three in $T$, and by Lemma~\ref{lem:facial} they are triangles of $T$.
+\end{proof}
+
+If $t_{ij}$ is larger than $0.425$, the bound \eqref{eq:side} for the sides is better: they exceed $0.5052$, $0.5339$, $0.5696$ and $0.6214$ for $t_{ij}\geq0.430$, $0.435$, $0.440$ and $0.444$, respectively. In Lean the lemma is \lean{T20.CaseGeometry.ArcPath.Hit.forced} with the calculation in \lean{T20.GeometryStrongCrossing.allBins}.
+
+\subsection{Weak edges}
+
+By \eqref{eq:edge} an edge of $T$ has a product greater than $\ell=0.29605$. We call an edge \emph{weak} if its product is less than $0.425$, so that it is not a contact.
+
+\begin{lemma}\label{lem:weak}
+A triangle of $T$ has at most one weak edge.
+\end{lemma}
+
+\begin{proof}
+We compare the triangulation $T$ with the contact graph. Let $m$ be the number of contacts and $\tau$ the number of the \emph{contact triangles}, the triples of points that are pairwise in contact. We need the inequality
+\begin{equation}\label{eq:count}
+ \tau+72\leq2m .
+\end{equation}
+It is obtained from an inequality of the form \eqref{eq:triples} in which the lower bound for a triple depends on the number of contacts in it: summed over all triples, the bounds add up to a linear function of $m$ and $\tau$. The certificate gives $\tau-2m+72<0.991$, and the left side is an integer. The shares of the pairs in this inequality use two facts on the contact graph. The number of contacts at a point is between four and seven, by (E1) and (E2). A contact belongs to at most two contact triangles: the vector $\lambda_1x_i+\lambda_2x_j+\lambda_3x_k$ with weights of sum one has at least the norm $\sqrt{(1+2\cdot0.425)/3}>\beta$, so as above a contact triangle contains no further point, and two contact triangles on the same side of a common edge would contain one another or have crossing sides.
+
+Let $W$ be the set of the weak edges and $N$ the set of the contacts that are not edges of $T$. Then
+\[
+ m=54-|W|+|N| .
+\]
+Let $\{i,j\}\in N$. By Lemma~\ref{lem:missing} the triples $\{i,j,k\}$ and $\{i,j,l\}$ are contact triangles. They are not triangles of $T$, and $\{i,j\}$ is the only one of their three pairs that is not an edge of $T$. So different elements of $N$ give different triples, and at least $2|N|$ contact triangles are not triangles of $T$.
+
+Every triangle of $T$ that is not a contact triangle contains a weak edge, and every weak edge lies in exactly two triangles of $T$. So at most $2|W|$ triangles of $T$ are not contact triangles, and their number is less than $2|W|$ if one triangle has two weak edges. In this case
+\[
+ \tau>36-2|W|+2|N|=2m-72 ,
+\]
+in contradiction to \eqref{eq:count}.
+\end{proof}
+
+{\sloppy The counts are \lean{T20.CaseGeometry.Contact.outside_count} and \lean{T20.CaseGeometry.Contact.at_most_one}. The lemma and the statement on contacts that are not edges are combined in \lean{T20.Counts.Remaining.incidence}.\par}
+
+\subsection{Pairs that are not edges}\label{sec:nonedges}
+
+Let $i\neq j$ be two labels that are not joined by an edge of $T$. We call the pair \emph{opposite} if there is an edge $\{k,l\}$ for which $\{i,k,l\}$ and $\{j,k,l\}$ are triangles of $T$. Neighbours and distances refer to the graph $T$.
+
+\begin{lemma}\label{lem:nonedge}
+For a pair $\{i,j\}$ that is not an edge of $T$, the bounds of Table~\ref{tab:nonedge} hold.
+\end{lemma}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+pair&bound for $t_{ij}$\\
+\midrule
+every pair&$t_{ij}\leq0.445$\\
+the pair is not opposite&$t_{ij}\leq0.355$\\
+at least three common neighbours&$t_{ij}\leq0.365$\\
+distance at least three&$t_{ij}\leq-0.040$\\
+distance at least four&$t_{ij}\leq-0.428$\\
+distance at least five&$t_{ij}\leq-0.805$\\
+the pair is opposite&$t_{ij}\geq-0.708$\\
+at least $m$ common neighbours, $1\leq m\leq4$&$t_{ij}\geq\dfrac{2m\ell^2}{1+(m-1)\beta}-1$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Bounds for the products of the pairs that are not edges of $T$, with $\ell=0.29605$ and $\beta=0.778$.}\label{tab:nonedge}
+\end{table}
+
+\begin{proof}
+The first bound is part of Lemma~\ref{lem:missing}.
+
+\emph{Pairs that are not opposite.} Let $0.355\leq t_{ij}\leq0.445$, $p=(1+t_{ij})/2$, and let $\nu$ be a unit normal of the plane spanned by $x_i$ and $x_j$. The vectors $v_\lambda=\frac12(x_i+x_j)+\lambda\nu$ have the product $p$ with $x_i$ and $x_j$ and the norm $\sqrt{p+\lambda^2}$. Suppose that the arc between $x_i$ and $x_j$ crosses more than one edge of $T$. Two consecutive crossed edges belong to one triangle, so they are of the form $\{k,l\}$ and $\{k,l'\}$, with $x_k$ on one side of the plane and $x_l,x_{l'}$ on the other. Choose $\lambda$ such that $\ip{v_\lambda}{x_k}=p$. As in the proof of Lemma~\ref{lem:missing}, a convex combination of $x_k$ and $x_l$ is $\kappa\geq1$ times a convex combination of $x_i$ and $x_j$, so its product with $v_\lambda$ is at least $p$. Hence $\ip{v_\lambda}{x_l}\geq p$, and also $\ip{v_\lambda}{x_{l'}}\geq p$. The bounds \eqref{eq:sums} imply $|\lambda|\leq0.24$, and then $p/\sqrt{p+\lambda^2}>0.790$. So the unit vector in the direction of $v_\lambda$ has five products greater than $0.790$, which contradicts (E9). Therefore the arc crosses only one edge, and $x_i$ and $x_j$ are the third vertices of the two triangles at this edge.
+
+\emph{Three common neighbours.} Let $t_{ij}\geq0.365$ and suppose that there are three common neighbours. Two of them, $x_k$ and $x_l$, lie on the same side of the great circle through $x_i$ and $x_j$. The edges from them to $x_i$ and $x_j$ do not cross. So one of the points, say $x_l$, lies in the spherical triangle with the corners $x_i,x_j,x_k$. We apply the estimate of the angles in the proof of Lemma~\ref{lem:facial} at the point $x_l$, with $h$ replaced by $\eta$, to the edges $\{i,k\}$ and $\{j,k\}$. With $u=t_{il}$, $v=t_{jl}$, $w=t_{kl}$ the angle at $x_l$ between $x_i$ and $x_j$ is at least $2\pi-S$, where $S=\omega(u)+\omega(v)+2\omega(w)$. So $\pi\leq S\leq 2\pi$ and
+\[
+ t_{ij}\leq uv+\sqrt{(1-u^2)(1-v^2)}\,\cos S .
+\]
+On the range of $u,v,w$ given by \eqref{eq:edge}, \eqref{eq:sums} and $\beta$ the right side is less than $0.365$, a contradiction.
+
+\emph{Distance at least three.} Suppose that $t_{ij}\geq-0.040$ and that $i$ and $j$ have no common neighbour in $T$. By the first bound $t_{ij}\leq0.445$. By Lemma~\ref{lem:common} there is a point $x_z$ in contact with both. One of the contacts, say $\{i,z\}$, is not an edge of $T$. It crosses an edge $\{k,l\}$ as in Lemma~\ref{lem:missing}. At $x_z$ the direction towards $x_i$ lies inside the angle of the triangle $\{z,k,l\}$, and the direction towards $x_j$ does not. So the angle between them is at least the sum of the angles between $x_i$ and $x_k$ and between $x_k$ and $x_j$, for a suitable choice of the name $k$. These two angles are bounded below, since $t_{ik}\leq\beta$, and since $t_{jk}\leq0.445$: the vertex $k$ is a neighbour of $i$, so it is not a neighbour of $j$. By the bounds of Lemma~\ref{lem:missing} for $t_{zk}$ the resulting angle at $x_z$ is so large that $t_{ij}<-0.040$, a contradiction.
+
+\emph{Larger distances.} Let $T_0<\mu<0$, and suppose that $T_0\leq t_{ij}\leq\mu$ and that every neighbour $k$ of $i$ satisfies $t_{jk}\leq\mu$. The direction at $x_i$ towards $x_j$ lies in the angle of a triangle $\{i,k,l\}$ of $T$. The two angles between this direction and the directions to $x_k$ and $x_l$ have the cosines
+\[
+ \frac{t_{jk}-t_{ij}t_{ik}}{\sqrt{(1-t_{ij}^2)(1-t_{ik}^2)}},\qquad
+ \frac{t_{jl}-t_{ij}t_{il}}{\sqrt{(1-t_{ij}^2)(1-t_{il}^2)}},
+\]
+in which $t_{jk},t_{jl}\leq\mu$. Their sum is the angle of the triangle at $x_i$, hence at most $\omega(t_{ik})+\omega(t_{il})$. For $(T_0,\mu)=(-0.428,-0.040)$ and for $(-0.805,-0.428)$ this is impossible. A vertex at distance at least $d$ from $j$ has only neighbours at distance at least $d-1$ from $j$, and the two bounds follow one after the other.
+
+\emph{Lower bounds.} Let $i,j$ be opposite with the edge $\{k,l\}$. By Lemma~\ref{lem:weak} and \eqref{eq:edge} we have $\ip{x_i}{x_k+x_l}\geq\ell+0.425$, and the same for $x_j$. The Cauchy--Schwarz inequality for $x_i+x_j$ and $x_k+x_l$ gives
+\[
+ 1+t_{ij}\geq\frac{(\ell+0.425)^2}{1+t_{kl}}>0.292 .
+\]
+If $z$ is the sum of $m$ common neighbours of $i$ and $j$, then $\ip{x_i+x_j}z\geq2m\ell$ and $|z|^2\leq m(1+(m-1)\beta)$. The last bound follows in the same way.
+\end{proof}
+
+The parts of the lemma are \lean{T20.CaseGeometry.Faceted.nonopposite}, \lean{T20.Common.three_common}, \lean{T20.ShortArc.distance_three} and \lean{T20.CaseGeometry.Faceted.extend_bounds}, and \lean{T20.CaseGeometry.OrientedHull.realizes} combines them.
+
+\subsection{Three inequalities for the triangles}\label{sec:faces}
+
+A triangle of $T$ lies in a supporting plane whose distance from the origin is greater than $\eta$. The following inequalities express this in terms of the products. Let $u,v,w$ be the products of the three pairs of vertices of a triangle.
+
+\emph{The distance of the plane.} We have
+\begin{equation}\label{eq:support}
+ 1+2uvw-u^2-v^2-w^2-\frac{2\eta^2}{1-\eta^2}(1-u)(1-v)(1-w)\ \geq\ 0 .
+\end{equation}
+In fact, write the vertices as $sn+y_k$ with the unit normal $n$ and $y_k\perp n$. Then the Gram matrix of the vertices minus the matrix with all entries $\eta^2$ is positive semidefinite, and its determinant is $1-\eta^2$ times the left side.
+
+\emph{Two triangles with a common edge.} Let $\{i,j,k\}$ and $\{i,j,l\}$ be the triangles at the edge $\{i,j\}$, $t=t_{ij}$, and put
+\begin{equation}\label{eq:chi}
+ \chi_k=\bigl(1+t-t_{ik}-t_{jk}\bigr)f(t_{ik})f(t_{jk}),\qquad
+ \chi_l=\bigl(1+t-t_{il}-t_{jl}\bigr)f(t_{il})f(t_{jl}) .
+\end{equation}
+Then $\chi_k+\chi_l\geq0$. To see this let $\Delta_k$ be the Gram determinant of the first triangle, and choose the sign of $e=\pm x_i\times x_j$ with $\ip e{x_k}=\sqrt{\Delta_k}>0$. The vector
+\[
+ n=\frac{x_i+x_j+\theta_ke}{1+t},\qquad \theta_k=\frac{1+t-t_{ik}-t_{jk}}{\sqrt{\Delta_k}},
+\]
+has the product $1$ with $x_i,x_j,x_k$. The plane $\ip ny=1$ supports the hull, so $\ip n{x_l}\leq1$. Since $\ip e{x_l}=-\sqrt{\Delta_l}$, this says that $\theta_k+\theta_l\geq0$. Finally $\chi_k=\sqrt{(1+t)/2}\cdot\theta_k/\sqrt{1+\theta_k^2}$ by the identity $\Delta_k+(1+t-t_{ik}-t_{jk})^2=2(1+t)(1-t_{ik})(1-t_{jk})$, and the function $\theta\mapsto\theta/\sqrt{1+\theta^2}$ is odd and increasing.
+
+\emph{The angles at a vertex.} The angle at $x_i$ of the triangle $\{i,j,k\}$, that is, the angle between the directions at $x_i$ towards $x_j$ and $x_k$, is
+\begin{equation}\label{eq:angle}
+ \vartheta_{i;jk}=\arccos\frac{t_{jk}-t_{ij}t_{ik}}{\sqrt{(1-t_{ij}^2)(1-t_{ik}^2)}} .
+\end{equation}
+The sum of these angles over the triangles at a vertex is $2\pi$.
+
+All the facts of this section about $T$ that are used in the comparisons below are collected in the structure \lean{T20.CaseGeometry.Hull}.
+
+\section{The degrees of the vertices of the hull}\label{sec:valence}
+
+\subsection{At most seven neighbours}
+
+\begin{lemma}\label{lem:valence}
+Every vertex of $T$ has at most seven neighbours.
+\end{lemma}
+
+\begin{proof}
+Let $P$ be a vertex with more than seven neighbours. If it has at least nine, select nine of them, including all points whose product with $P$ is at least $0.465$; by (E3) there are at most six such points, and by Lemma~\ref{lem:nonedge} they are neighbours of $P$. If it has exactly eight neighbours, select all of them. The points that are not selected have products with $P$ less than $q$, where $q=0.465$ in the first case and $q=0.455$ in the second.
+
+The selected neighbours have a cyclic order around $P$. Two of them that are not consecutive in this order are not adjacent in $T$, so that their product is at most $q$. The sum of the angles at $P$ between consecutive selected neighbours is at most $2\pi$. In the case of eight neighbours, \eqref{eq:support} holds for the eight triangles at $P$, with $0.798$ in place of $\eta$.
+
+These conditions enter an inequality of the form \eqref{eq:triples} with a marked point $P$ and two classes of other points. The triples that consist of $P$ and two selected points are of two kinds, consecutive and not consecutive, and there are as many consecutive ones as selected points. A nonnegative multiple of the angle \eqref{eq:angle} is added on the consecutive triples and subtracted in the total with the value $2\pi$. The result is (E10) and (E11).
+\end{proof}
+
+The angle is not a polynomial in the products. For the check the cosine of the angle is bounded above by a polynomial. The arccosine is then bounded below by a concave function, so that by Jensen's inequality its value at a mean of the Bernstein coefficients is at least the mean of its values. The lemma is \lean{T20.CaseGeometry.Faceted.upper_degree}.
+
+\subsection{Vertices of degree four and seven}
+
+Let $n_d$ be the number of the vertices of $T$ with $d$ neighbours. By Lemma~\ref{lem:facial} and Lemma~\ref{lem:valence} we have $n_d=0$ unless $4\leq d\leq7$.
+
+\begin{theorem}\label{thm:degrees}
+We have $n_4+n_7\leq5$.
+\end{theorem}
+
+The sum of the degrees is $108$. Put $V=n_4+n_7$. Since $\binom d2=5d-15$ for $d=5,6$ and $\binom d2=5d-14$ for $d=4,7$, the number of pairs of edges of $T$ with a common vertex is $240+V$. By counting edges and pairs of edges in all triples one finds the numbers of the triples with $0$, $1$, $2$ and $3$ edges of $T$; they are
+\[
+ 372+V,\qquad 600-2V,\qquad 132+V,\qquad 36 .
+\]
+A triple with three edges is a triangle of $T$ by Lemma~\ref{lem:facial}. We use an inequality of the form \eqref{eq:triples} in which the range of a product and the lower bound for a triple depend on which of its pairs are edges. The sum of the lower bounds is a linear function of $V$. The inequalities of Section~\ref{sec:faces} improve the estimate. For the sum of the two terms \eqref{eq:chi} at an edge one also has
+\[
+ \Phi(\chi_k)+\Phi(\chi_l)\geq0,\qquad\Phi(z)=z-z^3+\tfrac35z^5-\tfrac17z^7,
+\]
+since $\Phi$ is odd and $\Phi'(z)=(1-z^2)^3\geq0$ for $|z|\leq1$. Both sums may be multiplied by a nonnegative function of the product of the common edge, and the left side of \eqref{eq:support} by a nonnegative function of the three products. Let $\mathcal L\geq0$ be the sum of all these terms. Each of them is charged to one triangle. Subtracting $\mathcal L$ from the energy one gets
+\begin{equation}\label{eq:budget}
+ 0\leq\mathcal L<c_1\,(5.919-V)
+\end{equation}
+with an explicit positive number $c_1$. This proves the theorem.
+
+In Lean it is \lean{T20.CaseGeometry.budget_of_comparison}, with $\mathcal L$ in the name of \lean{retainedSlack}.
+
+\section{The enumeration of the triangulations}\label{sec:enumeration}
+
+We have to list the triangulations of the sphere with twenty vertices in which every cycle of length three bounds a triangle, all degrees are $4,5,6$ or $7$ and $n_4+n_7\leq5$. From $\sum_d(6-d)n_d=12$ we get
+\[
+ n_5=12-2n_4+n_7,\qquad n_6=8+n_4-2n_7 ,
+\]
+so there are few possible sequences of degrees. The triangulations are obtained by splitting vertices, starting with the octahedron. For this we need an edge that can be contracted.
+
+\subsection{Contraction of an edge}
+
+Let $T$ now be a triangulation of the sphere with $n\geq6$ vertices in which every cycle of length three bounds a triangle. The neighbours of a vertex form a cycle in which only consecutive vertices are adjacent. All degrees are at least four. If $n=6$, all degrees are four and $T$ is the octahedron.
+
+When an edge $xy$ is contracted, its two triangles disappear. A new cycle of length three that does not bound a triangle would come from a cycle $x,y,z,w$ of length four in which neither $x,z$ nor $y,w$ are adjacent. We call such a cycle an \emph{induced square}. So if $xy$ is in no induced square, the contraction is again a triangulation of the kind considered, with $n-1$ vertices.
+
+\begin{lemma}\label{lem:contract}
+Let $n>6$, and let $x$ be a vertex of the least degree. Then one of the edges at $x$ is in no induced square.
+\end{lemma}
+
+\begin{proof}
+The sum of the degrees is $6n-12$, so $x$ has degree four or five. Suppose that every edge at $x$ is in an induced square. Let $x,y,z,w$ be one of them. Its vertices $y$ and $w$ are neighbours of $x$ that are not adjacent, so they divide the cycle of the neighbours of $x$ into two arcs, both with inner vertices. The number of the inner vertices is at most three. Hence one arc has a single inner vertex $a$, and $a$ is adjacent to $y$ and $w$.
+
+The square $x,y,z,w$ separates the sphere into two parts, one of which contains $a$, and the other one the inner vertices of the other arc. The edge $xa$ is in an induced square $x,a,z',b$. Here $b$ is a neighbour of $x$ that is not adjacent to $a$, so $b$ is an inner vertex of the other arc. The path $a,z',b$ has to meet the square $x,y,z,w$. Since $z'$ is not a neighbour of $x$ and $z'\neq x$, we have $z'=z$. So $a$ is adjacent to $z$.
+
+Now $a$ is adjacent to $x$, $y$, $z$ and $w$, and the triples $axy$, $ayz$, $azw$, $awx$ are cycles of length three. They bound triangles, which close up around $a$, and $a$ has degree four. By the choice of $x$ its degree is four, too. So the other arc also has a single inner vertex $b$. In the same way $b$ is adjacent to $z$ and has the four triangles $bxy$, $byz$, $bzw$, $bwx$. These eight triangles form the octahedron, and $n=6$, a contradiction.
+\end{proof}
+
+This is \lean{T20.Hull20.Mesh.preferred}. Conversely, a triangulation with $n$ vertices arises from the contracted one by splitting a vertex: two of its neighbours that are not consecutive are joined to both new vertices, and the remaining neighbours are distributed according to the two arcs.
+
+\subsection{Working backwards with the degrees}
+
+When an edge with end points of degrees $d,d'$ is contracted, the new vertex has degree $d+d'-4$, and the degrees of the two vertices opposite the edge decrease by one. Lemma~\ref{lem:contract} allows us to assume that $d$ is the least degree of all. We start with the possible sequences of degrees for twenty vertices, apply this rule in all possible ways and obtain sets of sequences of degrees for $19$, $18$, \dots, $6$ vertices. Such a sequence need not occur for a triangulation. But every triangulation of our list has a chain of contractions to the octahedron whose sequences of degrees lie in these sets.
+
+Then we work forwards. For each order from $6$ to $20$ the certificate contains a list of triangulations. For every member of a list and every splitting, either the sequence of degrees is not in the set for the next order or the certificate gives a member of the next list and a permutation of the vertices. The kernel checks that the permutation carries one graph to the other. The numbers of the triangulations in the lists are
+\[
+\begin{gathered}
+\begin{array}{r|rrrrrrrr}
+ n&6&7&8&9&10&11&12&13\\ \hline
+ &1&1&2&4&10&25&87&313
+\end{array}
+\\[4pt]
+\begin{array}{r|rrrrrrr}
+ n&14&15&16&17&18&19&20\\ \hline
+ &1357&6243&30901&153402&499656&371441&33493
+\end{array}
+\end{gathered}
+\]
+
+\begin{theorem}\label{thm:enum}
+After a permutation of the labels the triangulation $T$ of the hull of a configuration in equilibrium with energy at most $U$ is one of the $33\,493$ triangulations of the last list.
+\end{theorem}
+
+The statement on graphs is \lean{T20.preferred_census}, and Theorem~\ref{thm:enum} is \lean{T20.GeometricAtlas.minimum_cover}. The lists are sets of adjacency matrices. That every member occurs for a configuration is neither needed nor claimed.
+
+\section{Bounds for the triangulations of the list}\label{sec:catalogue}
+
+Now the labels are those of a fixed triangulation $T$ of the list. The edges have products in $[\ell,\beta]$, and Table~\ref{tab:nonedge} gives an interval $I_{ij}$ for every other pair. The $33\,493$ triangulations are divided into three groups:
+\[
+ 33\,493=24\,420+9\,067+6 .
+\]
+
+\subsection{A bound that uses only pairs}
+
+For $24\,420$ triangulations the pairs alone suffice. For $k=1,\dots,6$ let $Z_k$ be a positive semidefinite matrix of order $20$. The certificate gives it in the form $F_k^{\mathsf T}F_k$, where $F_k$ has $9,3,4,3,2,4$ rows. By \eqref{eq:legendre}
+\begin{equation}\label{eq:pairs}
+ E(x)\ \geq\ -\sum_{k=1}^6\tr Z_k+\sum_{i<j}\ \min_{t\in I_{ij}}\Bigl(f(t)-2\sum_{k=1}^6(Z_k)_{ij}P_k(t)\Bigr) .
+\end{equation}
+The matrices need not have the symmetries of $T$. In terms of the chord $r=\sqrt{2-2t}$ the function in \eqref{eq:pairs} is a polynomial divided by $r$. On a short interval of $r$ it is bounded below by the least quotient of the Bernstein coefficients of the numerator and those of the denominator, since these are positive. The chord interval of a pair is divided into $4$ to $64$ parts. The coefficients of the polynomials $P_k$ on these parts are computed once and used for all triangulations.
+
+For each of the $24\,420$ triangulations the certificate contains $500$ integers, the entries of the $F_k$ in units of $2^{-15}$, for which the right side of \eqref{eq:pairs} exceeds $U$. This is \lean{T20.Pair.c19_pair_excludes}.
+
+\subsection{A bound that uses the triangles}
+
+For the next $9\,067$ triangulations the terms of the edges are combined into terms of the $36$ triangles. An edge belongs to two triangles, and each of them gets one half of the term of the edge in \eqref{eq:pairs}. In addition the certificate chooses
+\begin{itemize}
+\item for every vertex $i$ a real number $\mu_i$,
+\item for every edge $e$ a polynomial $H_e$, which is added in one of the two triangles and subtracted in the other,
+\item for every edge $e$ a polynomial $D_e$ that is nonnegative on $[\ell,\beta]$.
+\end{itemize}
+For a triangle $A$ with the edges $e$ opposite the vertices $i$ let $\vartheta_i$ be the angle \eqref{eq:angle} and $\chi_e$ the term \eqref{eq:chi} of the triangle at the edge $e$. Let $\mathcal B_A$ be a lower bound for
+\begin{equation}\label{eq:tile}
+ \sum_{(i,e)}\Bigl(\tfrac12f(t_e)-\sum_{k=1}^6(Z_k)_eP_k(t_e)\pm H_e(t_e)+\mu_i\vartheta_i-D_e(t_e)\chi_e\Bigr)
+\end{equation}
+over all products $t_e\in[\ell,\beta]$ of the three edges that satisfy \eqref{eq:support} and of which at most one is less than $0.425$. Then
+\begin{equation}\label{eq:facebound}
+ E(x)\ \geq\ -\sum_{k=1}^6\tr Z_k-2\pi\sum_i\mu_i+\sum_{\{i,j\}\notin T}\min_{I_{ij}}(\cdots)+\sum_A\mathcal B_A ,
+\end{equation}
+where the third term is the sum in \eqref{eq:pairs} over the pairs that are not edges. In fact the angles at a vertex have the sum $2\pi$, the terms $\pm H_e$ cancel, and $\sum D_e(\chi_e+\chi_e')\geq0$ by Section~\ref{sec:faces}.
+
+The expression \eqref{eq:tile} depends on three variables. For its bound the intervals between $0.273608$, $0.425$, $0.560$, $0.675$ and $\beta$ are divided into equal parts, so that there are up to $64$ parts in all, and every triangle is considered on all products of three parts. On each of these small boxes the function is compared with the function that is linear in each variable and has the same values at the corners. The error is bounded by the second derivatives. The condition \eqref{eq:support} is replaced by a linear condition in the same way. The tables for the angles and for the terms $\chi_e$ are common to all triangulations.
+
+For $8\,974$ triangulations one certificate suffices. For the other $93$ the range of the products is divided. A node of the binary tree of the divisions is given by an edge of $T$ and a number that cuts the range of its product into two parts, both of which have to be treated. These trees have $3\,225$ leaves in all, and so there are $12\,199$ inequalities \eqref{eq:facebound}. All of them give $E(x)>U$. The conclusion is \lean{T20.FaceRoute.c18_excludes}, together with \lean{T20.FaceLeaf0.excluded} for the first triangulation of the group.
+
+\section{Five further triangulations}\label{sec:further}
+
+There remain six triangulations. We denote them by $T_0,\dots,T_5$, as in the names \lean{mask0} to \lean{mask5} of the file \file{LeanCode/T20/TerminalDomainData.lean}. The first one is the triangulation of the hull of $\Xs$. In this section we exclude the other five.
+
+\subsection{A polynomial inequality for two triangles}
+
+The terms $\chi$ of \eqref{eq:chi} contain square roots. For the three-point inequalities of this section it is convenient to replace $\chi_k+\chi_l\geq0$ by a polynomial inequality.
+
+\begin{lemma}\label{lem:quad}
+Let $L_0<\beta$, $m_0=1-\beta$, $M_0=1-L_0$ and $M_0\leq4m_0$. Let $0\leq c<1/(2M_0)$ and
+\[
+ d\ \geq\ \frac{(\sqrt{M_0}-\sqrt{m_0})^2}{8\sqrt{m_0M_0}\,(1-2c\sqrt{m_0M_0})\,(\sqrt{M_0}+\sqrt{m_0})^2} .
+\]
+Then for all $u,v\in[L_0,\beta]$, all real $t$ and $w=1+t-u-v$ we have
+\[
+ (1-t)\,w\,f(u)f(v)\ \leq\ w-cw^2+d(u-v)^2 .
+\]
+\end{lemma}
+
+\begin{proof}
+Put $\xi=\sqrt{1-u}$, $\zeta=\sqrt{1-v}$, $N=2\xi\zeta$ and $a=\xi^2+\zeta^2$. Then $f(u)f(v)=1/N$ and $1-t=a-w$. Multiplied by $N$, the difference of the two sides is
+\[
+ (1-cN)w^2-(a-N)w+dN(u-v)^2 .
+\]
+The first coefficient is positive. The discriminant of this quadratic polynomial in $w$ is not positive if
+\[
+ \Psi(\xi,\zeta)=8d\,\xi\zeta\,(1-2c\,\xi\zeta)-\Bigl(\frac{\xi-\zeta}{\xi+\zeta}\Bigr)^2\geq0 .
+\]
+For fixed $\zeta$ the second derivative of $\Psi$ with respect to $\xi$ is
+\[
+ -32dc\,\zeta^2-\frac{8\zeta(2\zeta-\xi)}{(\xi+\zeta)^4}\leq0 ,
+\]
+since $\xi\leq\sqrt{M_0}\leq2\sqrt{m_0}\leq2\zeta$, and the same holds with $\xi$ and $\zeta$ exchanged. So $\Psi$ is at least a mean of its values at the four corners of the square $[\sqrt{m_0},\sqrt{M_0}]^2$. They are nonnegative where $\xi=\zeta$, and in the other two corners by the hypothesis on $d$.
+\end{proof}
+
+By the lemma the sum of the two right sides for the two triangles at an edge is nonnegative, and it may be multiplied by the square of a polynomial in $t$. Each of the two summands contains only the three products of one triangle.
+
+\subsection{One three-point inequality}
+
+For the triangulation $T_5$ one inequality \eqref{eq:triples} for all $190$ pairs and $1140$ triples of labels suffices. The certificate uses the group of the symmetries of $T_5$ to store its coefficients. The configuration $x$ itself is not assumed to have a symmetry: the inequality is checked for every triple. It includes \eqref{eq:support} and Lemma~\ref{lem:quad} and gives
+\[
+ E(x)\geq150.883431334061779539>U .
+\]
+This is \lean{T20.Octa.energy_lower}.
+
+\subsection{Cutting the intervals}
+
+For $T_1$ and $T_2$ the intervals of the products are first made smaller. A \emph{cut} is an inequality of the form \eqref{eq:facebound} on the part of the range where one product $t_{ij}$ lies beyond a certain number $s$ of its interval. If this inequality gives $E(x)>U$, then the product does not lie beyond $s$, and the interval of $t_{ij}$ can be replaced by a smaller one. If a permutation of the labels preserves the triangulation and all current intervals, then the same reduction holds for the image of the pair. The new intervals of the edges improve those of the other pairs by the inequalities in the proof of Lemma~\ref{lem:nonedge}, in which $\ell$ is replaced by the new lower bounds. Then the next cut is made.
+
+For $T_1$ there are $23+151$ cuts and for $T_2$ there are $10+79$, in all $263$. On the resulting ranges a three-point inequality for all triples, with the terms of the preceding subsections, gives
+\[
+ E(x)\geq150.881602558688757091\ \,(T_1),\qquad E(x)\geq150.881675011624216669\ \,(T_2) .
+\]
+The conclusion is \lean{T20.Chamber.excluded}.
+
+\subsection{Subdivisions and an involution}
+
+For $T_3$ and $T_4$ there are $54$ and $77$ cuts. The remaining ranges are divided by binary trees, as in Section~\ref{sec:catalogue}, with up to $128$ parts for the products of the edges.
+
+For $T_3$ this leaves $96$ boxes $\mathcal C_1,\dots,\mathcal C_{96}$ of the tree without an inequality. Here a symmetry of the triangulation helps. The graph $T_3$ has an involution $g$ that preserves the range before the division. Let $x$ be a configuration with the triangulation $T_3$ and $E(x)\leq U$. It lies in some box $\mathcal C_i$. The relabelled configuration $x\circ g$ has the same energy, and it lies in some box $\mathcal C_j$. Therefore $x$ or $x\circ g$ lies in one of the sets
+\[
+ \mathcal C_i\cap g(\mathcal C_j),\qquad i\leq j .
+\]
+Of these intersections $68$ are not empty, and they are excluded by further inequalities. In all, $131$ cuts and $1038$ leaves, that is, $1169$ inequalities \eqref{eq:facebound}, exclude $T_3$ and $T_4$. The intersections are the subject of \lean{T20.Rank.intersection}, and the conclusion is \lean{T20.Rank.both_rows}.
+
+\section{The triangulation of the minimizer}\label{sec:reference}
+
+There remains the triangulation $T_0$. We use the labels $i$ of Table~\ref{tab:shape}, for which $T_0$ is the triangulation of the hull of $\Xs$. Let $x$ be a configuration in equilibrium with this triangulation and $E(x)\leq U$. We have to show that $x\in\cN$.
+
+\subsection{Lower bounds for the edges}
+
+The group of the twelve symmetries of $\Xs$ divides the $190$ pairs of labels into $26$ classes. Seven classes consist of edges of $T_0$. Three edges join a point at the height $b$ to the point below it at the height $-b$; their product for $\Xs$ is $0.4120$. The other $51$ edges form the six classes of Table~\ref{tab:classes}.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}clrrl@{}}
+\toprule
+class&edges between&size&product for $\Xs$&successive lower bounds\\
+\midrule
+$O_1$&pole and height $\pm b$&$6$&$0.5422$&$0.432$ (10), $0.466$ (11)\\
+$O_2$&two points of the equator&$3$&$0.6426$&$0.504$ (2)\\
+$O_3$&height $\pm a$ and equator&$12$&$0.6529$&$0.452$ (5), $0.525$ (9)\\
+$O_4$&height $\pm a$ and height $\pm b$&$12$&$0.6787$&$0.520$ (4), $0.567$ (6)\\
+$O_5$&height $\pm b$ and equator&$12$&$0.6884$&$0.502$ (3), $0.580$ (7)\\
+$O_6$&pole and height $\pm a$&$6$&$0.6935$&$0.535$ (1), $0.613$ (8)\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Six classes of edges of $T_0$ and the lower bounds for all products of a class that are proved one after the other. The number in parentheses is the number of the step.}\label{tab:classes}
+\end{table}
+
+For these classes one proves lower bounds in eleven steps. In each step the lower bounds of the preceding steps are given. They restrict the intervals of the edges, and with the inequalities in the proof of Lemma~\ref{lem:nonedge} also those of the other pairs. By Lemma~\ref{lem:missing} a pair that is opposite an edge with a product of at least $0.425$ has itself a product of at most $0.425$.
+
+The step for a class $O$ consists of an inequality of the form
+\begin{equation}\label{eq:marked}
+ E(x)\ \geq\ C_0+\sum_{\{i,j\}\in O}\pi(t_{ij}) ,
+\end{equation}
+where $\pi$ is a polynomial that is nonnegative on the interval of the products of the class. It is a three-point inequality for all triples of labels. If $C_0+\pi(t)>U$ for all $t$ in the interval with $t\leq s$, then no product of the class can be at most $s$. It is not necessary to know which of the products is small, and the configuration is not assumed to have a symmetry. This gives the bounds of Table~\ref{tab:classes}. After the ninth step the $45$ edges of the classes $O_2$ to $O_6$ are known to have products greater than $0.5$, and after the last step all $51$ edges of the table are contacts. The steps are the data of \lean{T20.Marked.requirements}.
+
+\subsection{Entry into the neighbourhood}
+
+Now the products of the edges in the six classes are at least $0.450$, $0.504$, $0.500$, $0.560$, $0.580$ and $0.585$. On this range one proves
+\begin{equation}\label{eq:coarse}
+ E(x)-\frac{3}{10000}\,|g(x)-\tau|^2\ \geq\ 150.881533082532498892 ,
+\end{equation}
+where $\tau$ is a vector of $190$ dyadic numbers with $|\tau-g(P)|<10^{-9}$. The square is a sum of functions of single products, so \eqref{eq:coarse} is again a three-point inequality. With $E(x)\leq U$ we obtain $|g(x)-g(P)|<0.342791$.
+
+The alignment of Section~\ref{sec:align}, applied to $x$ and $P$, turns this into a bound for the points: there is an orthogonal image $y$ of $x$ with $\sum_i|y_i-P_i|^2\leq D$, where $D\leq\delta^2/(\rho-D/2)$ and $\delta=0.342791$. A product changes by at most $|y_i-P_i|+|y_j-P_j|\leq\sqrt{2D}$. So every product of $x$ differs from that of $P$ by less than $0.200$. On this smaller range a second inequality holds:
+\begin{equation}\label{eq:fine}
+ E(x)-\frac{2}{10000}\,|g(x)-\tau|^2\ \geq\ 150.881568327600213190 .
+\end{equation}
+With $E(x)\leq U$ it gives $|g(x)-\tau|^2\leq5000\,(U-150.881568327600213190)<0.005657^2$, and therefore $|g(x)-g(P)|<0.005658$. So $x\in\cN$. These are the theorems \lean{T20.ReferenceHull.localization_of_comparisons} and \lean{T20.ReferenceStage.localizes_reference}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:global}]
+Let $x$ be a configuration in equilibrium with $E(x)\leq U$. By Theorem~\ref{thm:enum} the triangulation of its hull is, after a relabelling, one of the $33\,493$ triangulations of the list. Section~\ref{sec:catalogue} excludes all of them except $T_0,\dots,T_5$, and Section~\ref{sec:further} excludes $T_1,\dots,T_5$. For $T_0$ we have just shown that the relabelled configuration lies in $\cN$.
+\end{proof}
+
+This proves (a) to (e) of Theorem~\ref{thm:main}. The case distinction is \lean{T20.localization_of_remaining}.
+
+\section{The polyhedron}\label{sec:polyhedron}
+
+This section contains the proof of (f) of Theorem~\ref{thm:main}. It uses (a) and nothing else: the statement holds for every configuration near a table of decimal numbers, and its proof needs no certificate. In this section the points carry the labels of the statement of \file{Showcase.lean}, the numbers $i'$ of Table~\ref{tab:shape}, and $i,j,k,l$ denote such labels.
+
+Let $X^\circ$ be the table of the sixty coordinates of $X(a_0,b_0,c_0)$, rounded to $15$ decimal places. Let $\cP$ be the set of the $54$ pairs
+\begin{equation}\label{eq:edges}
+\begin{gathered}
+(0,2),\ (0,3),\ (0,4),\ (0,8),\ (0,9),\ (0,10),\ (1,5),\ (1,6),\\
+(1,7),\ (1,11),\ (1,12),\ (1,13),\ (2,8),\ (2,9),\ (2,14),\ (2,18),\\
+(3,9),\ (3,10),\ (3,15),\ (3,19),\ (4,8),\ (4,10),\ (4,16),\ (4,17),\\
+(5,11),\ (5,12),\ (5,14),\ (5,18),\ (6,12),\ (6,13),\ (6,15),\ (6,19),\\
+(7,11),\ (7,13),\ (7,16),\ (7,17),\ (8,11),\ (8,14),\ (8,17),\ (9,12),\\
+(9,15),\ (9,18),\ (10,13),\ (10,16),\ (10,19),\ (11,14),\ (11,17),\ (12,15),\\
+(12,18),\ (13,16),\ (13,19),\ (14,18),\ (15,19),\ (16,17)
+\end{gathered}
+\end{equation}
+and $\cF$ the set of the $36$ triples
+\begin{equation}\label{eq:tri}
+\begin{gathered}
+(0,2,8),\ (0,2,9),\ (0,3,9),\ (0,3,10),\ (0,4,8),\ (0,4,10),\\
+(1,5,11),\ (1,5,12),\ (1,6,12),\ (1,6,13),\ (1,7,11),\ (1,7,13),\\
+(2,8,14),\ (2,9,18),\ (2,14,18),\ (3,9,15),\ (3,10,19),\ (3,15,19),\\
+(4,8,17),\ (4,10,16),\ (4,16,17),\ (5,11,14),\ (5,12,18),\ (5,14,18),\\
+(6,12,15),\ (6,13,19),\ (6,15,19),\ (7,11,17),\ (7,13,16),\ (7,16,17),\\
+(8,11,14),\ (8,11,17),\ (9,12,15),\ (9,12,18),\ (10,13,16),\ (10,13,19)
+\end{gathered}
+\end{equation}
+
+\begin{theorem}\label{thm:poly}
+Let $x$ be a configuration of twenty points of $\R^3$ with $|x_{i,k}-X^\circ_{i,k}|\leq10^{-10}$ for all $i$ and $k$, where $x_{i,k}$ and $X^\circ_{i,k}$ denote the $k$-th coordinates of the points $x_i$ and $X^\circ_i$. Then the faces of $x$ are the twenty sets $\{i\}$, the $54$ sets $\{i,j\}$ with $(i,j)\in\cP$ and the $36$ sets $\{i,j,k\}$ with $(i,j,k)\in\cF$.
+\end{theorem}
+
+\begin{proof}[Proof of \textup{(f)} of Theorem~\ref{thm:main}]
+The configuration $\Xs$ with the labels of the statement satisfies the hypothesis of Theorem~\ref{thm:poly}. By (a) the numbers $a$, $b$, $c$ differ from $a_0$, $b_0$, $c_0$ by at most $10^{-100}$. The coordinates of the points contain besides these numbers the square roots $\sqrt3$, $\sqrt{1-a^2}$, $\sqrt{1-b^2}$ and $\sqrt{1-c^2}$, which are enclosed by comparing squares. So every coordinate differs from the entry of the table by less than $10^{-10}$. This step is part of \file{Showcase_WithProofs.lean}.
+\end{proof}
+
+In Lean the theorem is \lean{T20.Polyhedron.polyhedron_of_close}. The proof is the one for thirteen and for sixteen points \cite{T13,T16}, with the table and the two lists of this section.
+
+\begin{proof}[Proof of Theorem~\ref{thm:poly}]
+\emph{Orientations.} For four labels let
+\[
+ [i,j,k,l]=\det\bigl(x_j-x_i,\ x_k-x_i,\ x_l-x_i\bigr)=\bigl\langle(x_j-x_i)\times(x_k-x_i),\ x_l-x_i\bigr\rangle ,
+\]
+six times the oriented volume of the tetrahedron with these corners. Its sign is the side of the point $x_l$ with respect to the plane through $x_i$, $x_j$ and $x_k$. For the table $X^\circ$ the number $[i,j,k,l]$ is an integer in units of $10^{-45}$, which the kernel computes. For $x$ it differs from the number of the table by at most $10^{-7}$: the determinant is linear in each of its three vectors, their coordinates are at most $3$ in absolute value, and they differ from those of the table by at most $2\cdot10^{-10}$. Every determinant whose sign the proof uses is at least $\tfrac1{100}$ in absolute value for the table, so that it has the same sign for $x$.
+
+\emph{The triangles are faces.} For each triple $(i,j,k)\in\cF$ the seventeen numbers $[i,j,k,l]$, $l\notin\{i,j,k\}$, have the same sign $\epsilon$; the kernel checks this for the table. Let $u=-\epsilon\,(x_j-x_i)\times(x_k-x_i)$ and $c=\ip{u}{x_i}$. Then $\ip{u}{x_l}-c=-\epsilon\,[i,j,k,l]$, which is $0$ for $l\in\{i,j,k\}$ and negative for every other $l$. So $\{i,j,k\}$ is a face.
+
+\emph{Edges and vertices are faces.} Let $S$ and $S'$ be faces, with the vectors $u$, $u'$ and the numbers $c$, $c'$, and let $S\cap S'\neq\emptyset$. Then $S\cap S'$ is a face: we have $\ip{u+u'}{x_l}\leq c+c'$ for all $l$, with equality exactly for $l\in S\cap S'$, and if $u+u'=0$, then equality holds for all $l$, so that $S\cap S'=S$. Every pair of $\cP$ is the intersection of two triples of $\cF$, and so is every single label; these are two checks of the kernel.
+
+\emph{There are no other faces.} Let $S$ be a face with the vector $u\neq0$ and the number $c$, and let $a_l=\ip{u}{x_l}-c$. Then $a_l\leq0$ for all $l$, and $a_l=0$ exactly for $l\in S$.
+
+Let $i<j$ be labels of $S$. We claim that $(i,j)\in\cP$. Otherwise there are labels $p,q,r$ with
+\[
+ [i,p,q,r]>0,\qquad[i,j,q,r]>0,\qquad[i,p,j,r]>0,\qquad[i,p,q,j]>0 ;
+\]
+a list of such labels for the $136$ pairs outside $\cP$ is part of the proof (\lean{nonEdgeCert}). By Cramer's rule
+\[
+ [i,p,q,r]\,(x_j-x_i)=[i,j,q,r]\,(x_p-x_i)+[i,p,j,r]\,(x_q-x_i)+[i,p,q,j]\,(x_r-x_i) ,
+\]
+so that the vector from $x_i$ to $x_j$ is a combination with positive coefficients of three vectors to other points. The inner product with $u$ gives $0=[i,j,q,r]\,a_p+[i,p,j,r]\,a_q+[i,p,q,j]\,a_r$, since $a_i=a_j=0$. No term on the right is positive, hence $a_p=a_q=a_r=0$. So $u$ is orthogonal to three vectors with the determinant $[i,p,q,r]\neq0$, and $u=0$, a contradiction.
+
+Let $i<j<k$ be labels of $S$, and let $n=(x_j-x_i)\times(x_k-x_i)$. The vector $u$ is orthogonal to $x_j-x_i$ and to $x_k-x_i$, which gives the identity
+\[
+ |n|^2\,a_l=\ip{u}{n}\,[i,j,k,l]\qquad\text{for all }l .
+\]
+If $[i,j,k,l]\neq0$ for some $l$, then $n\neq0$, and $\ip{u}{n}\neq0$: otherwise $a_l=0$ for all $l$, and $u$ would be orthogonal to three vectors with a determinant other than $0$. Since $a_l\leq0$ for all $l$, the numbers $[i,j,k,l]$ then have no two opposite signs. For a triple $i<j<k$ outside $\cF$ there are labels $l$, $l'$ with $[i,j,k,l]>0>[i,j,k,l']$; the kernel finds them for each of the $1104$ triples. So $(i,j,k)\in\cF$. Then $[i,j,k,l]\neq0$ for all $l\notin\{i,j,k\}$, hence $a_l\neq0$, and $S=\{i,j,k\}$.
+
+So $S$ has one label, or two labels that form a pair of $\cP$, or three labels that form a triple of $\cF$.
+\end{proof}
+
+\section{The proof in Lean}\label{sec:lean}
+
+The library \file{LeanCode/T20/} contains the proof. Its hand-written modules contain the general theorems, and its generated modules contain the evaluations of the certificates. The generated modules and the tables that they read are stored in the folder \file{Certificates/}.
+
+{\sloppy The local part consists of the modules with names that begin with \lean{Candidate}, \lean{Numeric} and \lean{Local}. Its results are \lean{T20.verified_candidate}, \lean{T20.candidate_symmetry} and \lean{T20.Local.local_rigidity}. The theorem \lean{T20.showcase_of_localization} deduces the main theorem from the proposition \lean{T20.GlobalLocalization}, which is Theorem~\ref{thm:global}.\par}
+
+The inequalities of Section~\ref{sec:separation} are in the modules \lean{Sep}, \lean{Geometry} and \lean{Gap}. The geometry of the hull is in the modules \lean{Hull}, in \file{Five/}, \file{Common/} and \file{ShortArc/}, and the count of the contacts is in \file{Contact/}. The theorem \lean{T20.build_atlas} constructs the triangulation of the hull with the bound for the pairs at distance three. The degree inequality is in \file{V16/}. The enumeration is in the modules \lean{Census} and in \file{Independent12/}. The theorem \lean{T20.GeometricAtlas.minimum_cover} combines these parts and gives Theorem~\ref{thm:enum} together with the facts of the structure \lean{T20.CaseGeometry.Hull}.
+
+The bounds for the list are in the modules \lean{Pair} and \lean{Face}, those for the last six triangulations in \lean{Octa}, \file{Chamber/}, \file{Rank/}, \lean{Reference} and \file{RefPrice/}. The structure \lean{T20.TerminalChecks} states what the certificates of the last three groups have to provide, and \lean{T20.terminal_checks} is its proof. The theorem \lean{T20.conclusion_of} derives the main theorem from it and from the exclusion of the $9\,067$ triangulations. Its application is \lean{T20.complete}, the last theorem of the library.
+
+Finally \file{Showcase_WithProofs.lean} passes from the library to the definitions of \file{Showcase.lean}. The configuration, the twelve symmetries and the faces are the same objects under other names; the order of the points is changed by the permutation of Table~\ref{tab:shape}. Assertion (f) is obtained from Theorem~\ref{thm:poly}.
+
+The certificates consist of integers, lists of cases and instructions for checking them. The general theorems about the checks are proved separately. The kernel evaluates the checks on the particular data, and those theorems give the required statements over the reals and over finite graphs. The programs that find the data have no part in this deduction. The theorem \lean{Thomson20.thomson_20_points} depends only on the three standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+
+\subsection*{Sources}
+The proof develops the proof and the certificates of Lukas Liehr for twenty points \cite{L20}, and much of the geometric argument is adapted from that manuscript. The bounds of Section~\ref{sec:catalogue}, the comparison in Section~\ref{sec:local} and the assignment of the triangulations to the bounds are those of a reduced calculation, for which the Lean proof was written.
+
+\begin{thebibliography}{9}
+\bibitem{L20} L.~Liehr, \emph{Thomson-20-Points}, manuscript and certificates, repository \url{https://github.com/lukasliehr/Thomson-20-Points}, revision \lean{2d4c738c7ad1}.
+\bibitem{T13} \emph{The Thomson problem for thirteen points: the arguments of the proof}, note in the repository \url{https://github.com/lukasliehr/Thomson-13-Points}, December 2026.
+\bibitem{T16} \emph{The Thomson problem for sixteen points: the arguments of the proof}, note in the repository \url{https://github.com/lukasliehr/Thomson-16-Points}, December 2026.
+\end{thebibliography}
+
+\end{document}

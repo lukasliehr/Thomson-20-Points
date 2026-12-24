@@ -1,0 +1,35 @@
+{
+  "challenge_module": "Showcase",
+  "solution_module": "Showcase_WithProofs",
+  "theorem_names": [
+    "Thomson20.thomson_20_points"
+  ],
+  "definition_names": [
+    "Thomson20.Point",
+    "Thomson20.IsConfiguration",
+    "Thomson20.E",
+    "Thomson20.Congruent",
+    "Thomson20.IsUniqueMinimizer",
+    "Thomson20.corner",
+    "Thomson20.X",
+    "Thomson20.IsCriticalPoint",
+    "Thomson20.signs",
+    "Thomson20.symmetry",
+    "Thomson20.IsSymmetry",
+    "Thomson20.HasSymmetryGroupD3h",
+    "Thomson20.edges",
+    "Thomson20.triangles",
+    "Thomson20.IsFace",
+    "Thomson20.IsPolyhedron",
+    "Thomson20.a₀",
+    "Thomson20.b₀",
+    "Thomson20.c₀",
+    "Thomson20.E₀"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

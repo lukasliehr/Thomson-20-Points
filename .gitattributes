@@ -1,8 +1,4 @@
-# The manifests cover exact bytes on every platform.
+# Every file is stored and checked out byte for byte: Certificates/MANIFEST.sha256 binds the Lean modules and the tables by their bytes.
 * -text
 *.pdf binary
-*.bin binary
-*.tree binary
-*.part binary
-*.xz binary
-*.g6 -diff
+*.xz binary -delta

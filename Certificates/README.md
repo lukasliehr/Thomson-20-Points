@@ -1,39 +1,68 @@
-# Certificates for twenty points
+# Certificates
 
-Run [check.sh](../check.sh) from the repository root. See the [verification guide](../VERIFY.md) for the environment and the [manuscript](../AnalyticArguments/PROOF.md) for the mathematics. Pair products use the unit sphere, and the Coulomb energy counts each unordered pair once. A hypothetical minimizer is stationary and has energy at most $U=150.881568334$.
+The computational part of the proof consists of inequalities for the energy and of the enumeration
+of triangulations. Each of these statements is established by exact data on which the Lean kernel
+evaluates a checker. The checkers and the theorems that derive a mathematical statement from an
+accepted check are in [LeanCode](../LeanCode). This folder holds the data, stored compressed: 51,718
+generated Lean modules and 14,204 binary tables.
 
-## Proof order
+The modules are modules of the Lake library `T20`. Lean needs the module `T20.<Name>` as the file
+`LeanCode/T20/<Name>.lean`, and it reads the tables while it compiles the modules, by paths relative
+to the root of the repository. The program [unpack.py](unpack.py) writes all these files. The folders
+only sort the archives. The archives of the tables are in the subfolders `Tables`.
 
-The [main driver](cap/combined.sh) launches two sets of calculations concurrently. The implications below are used in mathematical order regardless of when a verifier finishes.
+| Folder | Data | Modules | Tables | MB |
+| --- | --- | ---: | ---: | ---: |
+| [Local](Local) | Two modules with generated proofs: a step of the contraction argument for triangulations (Section 8) and the positive definite forms of the local comparison (Section 3) | 2 | 0 | 0.04 |
+| [Separation](Separation) | Polynomial inequalities for the separation of the points and for the numbers of near points (Section 5) | 85 | 0 | 0.3 |
+| [Geometry](Geometry) | Polynomial inequalities for arcs that cross, for the covering of the sphere, for the contacts that are not edges, and for the degrees of the vertices (Sections 5 to 7) | 2,722 | 13 | 20 |
+| [Gaps](Gaps) | The inequalities with a marked pair of points for the common neighbours of two points (Section 5) | 507 | 236 | 249 |
+| [Census](Census) | The enumeration of the triangulations: the lists of the triangulations with 6 to 20 vertices, and for every splitting of a member either a reason why it need not be followed or a permutation that maps the result to a member of the next list (Section 8) | 7,989 | 6,563 | 303 |
+| [Functions](Functions) | Tables of the functions of a triangle that the bounds share: its angles, the terms of two triangles with a common edge, and the errors of the interpolation (Sections 9 and 10) | 12,580 | 18 | 68 |
+| [Pairs](Pairs) | The matrices for the 24,420 triangulations that are excluded by a bound with pairs of points (Section 9) | 565 | 7 | 28 |
+| [Faces](Faces) | The matrices and the terms of the triangles for the 9,067 triangulations that are excluded by a bound with triangles (Section 9) | 19,023 | 6,734 | 584 |
+| [Octa](Octa) | The inequality for triples that excludes the triangulation $T_5$ (Section 10) | 308 | 9 | 4 |
+| [Chambers](Chambers) | The cuts and the inequalities for the triangulations $T_1$ and $T_2$ (Section 10) | 1,879 | 9 | 51 |
+| [Trees](Trees) | The cuts and the trees of case distinctions for the triangulations $T_3$ and $T_4$ (Section 10) | 2,767 | 635 | 213 |
+| [Reference](Reference) | The eleven lower bounds and the two inequalities with a quadratic term for the triangulation $T_0$ of the minimizer (Section 11) | 3,291 | 0 | 85 |
 
-| Steps | Files | What they establish |
-|---|---|---|
-| 1–3 | [local](local/check.py), [candidate](census/candidate.py) | Enclosed stationary point, full symmetry group, strict local comparison and hull labelling |
-| 4–6 | [outer](outer/check.sh), [gap](gap/replay.sh) | Separation, contact graph, short-arc drawing and common neighbors |
-| 7–9 | [reductions](reductions/replay.sh), [valence](valence/replay.sh) | Covering, facial triangles, a unique crossing for each missing contact and degrees four through seven |
-| 10 | [stars7](stars7/count.sh) | The signed face inequality bounds the number of degree-four and degree-seven vertices |
-| 11 | [leaner](leaner/census.sh), [partition](cap/split.py) | Regenerate and compare the 33,493 matrices, then assign each to one comparison |
-| 12 | [sieve](cap/early.sh) | Prove 13,664 individual bounds and four pilot trees |
-| 13 | [polar](polar/replay.sh) | Sharper bounds on hull nonedges |
-| 14 | [faces](faces/replay.sh), [slopes](slopes/verify.cpp), [trees](trees/replay.sh) | Reduce the other 19,825 matrices to 6,598, then 393, then six |
-| 15 | [rankend](rankend/replay.sh) | Exclude 48704 and 48705, including the intersections under the involution |
-| 16–18 | [hullbridge](hullbridge/check16.py), [initial marks](tight/base.sh), [tight](tight/closure.py) | Force row 34560 into the local uniqueness region |
-| 19 | [force](force/core.sh) | Stronger support, crossing and distance restrictions |
-| 20 | [fan](fan/check.py) and [octa](octa/Ashort.xz) | Exclude 48736 on the whole earlier domain |
-| 20 | [initial cuts](edge3/), [further cuts](move/replay.sh), [chamber](chamber/checked.py) | Exclude 34744 and 47496 with stronger signed edge terms |
+The sections are those of
+[AnalyticArguments/analytic_arguments.pdf](../AnalyticArguments/analytic_arguments.pdf). The sizes
+are those of the archives. The statements about the configuration of the theorem have most of their
+data in the modules of [LeanCode/T20](../LeanCode/T20), and the statement on the polyhedron needs no
+certificate.
 
-## Graph identities
+## Modules and tables
 
-The binary [census input](leaner/accepted.bin.xz) contains twenty little-endian 32-bit adjacency masks per graph. It fixes a labelling order for the comparisons. The [generator](leaner/tri.cpp) starts from the octahedron. The [matching program](leaner/match.cpp) compares full permuted adjacency matrices.
+A generated module contains integers, definitions that arrange them, and theorems that the Lean
+kernel proves by evaluating a checker on the data: theorems of the form
+`check data = true := by decide +kernel`. Some modules only join the statements of other modules of
+their family. All of them were written by programs. Some headers name the program or its input; the
+programs are not part of this repository, and nothing in the verification depends on them: Lean
+checks the modules as they are.
 
-Row IDs refer to [remaining.g6](sieve/remaining.g6), a stable index from the earlier sieve. Each graph6 record has 33 characters plus a newline. After the order character, the bits enumerate pairs by increasing second endpoint. Arrays of pair products use lexicographic order on the two endpoints. The [case ledger](trees/ledger.py) checks full keys and the [last five checks](cap/keys.py) match the keys of the individual exclusions. The proof does not assume completeness of the indexing file.
+Of the generated modules 14,127 take their numbers from a table, and so do 56 modules of
+[LeanCode](../LeanCode). While Lean compiles such a module, an elaborator reads the file and turns its
+content into natural numbers of the term.
+From there on the numbers are part of the module like any others: the kernel evaluates the checker on
+them, and the compiled module does not refer to the file. An error in a table can therefore make a
+check fail, but it cannot lead to a wrong theorem.
 
-The [six surviving records](day/index.tsv) include the reference row 34560. The [five other keys](day/open.g6) are the input to the final exclusions. Their presence in this file describes the interface between stages.
+## Unpacking
 
-## Arithmetic and witnesses
+Lean needs the generated modules and the tables as files. In the root of the repository run
 
-The initial comparisons use the [integer bound](sieve/legendre.cpp) on exact chord intervals. The [face reader](faces/reader.cpp) is compiled separately from the coefficient search. Both readers accept the same record formats in the two [replay routes](../Witnesses/README.md). Success requires the full sets of graph keys to agree.
+```sh
+python3 Certificates/unpack.py
+```
 
-The three-point certificates store rational Gram factors and polynomial data. [Expansion](hullbridge/compact.py) reconstructs all labelled pairs and triples. [The rational checker](hullbridge/check16.py) accounts for the complete residual and the directed loss. The [additional expansion](chamber/direct.py) gives a second calculation of the stronger support and shared edge terms. All compressed three-point certificates and subdivision trees needed by the two routes are in this directory.
+The program unpacks all archives and then compares every Lean module of the three libraries and every
+table with the SHA-256 values of [MANIFEST.sha256](MANIFEST.sha256). It needs Python 3 and its
+standard library only. The modules are written to `LeanCode/T20`, and the tables to the folders `cap`,
+`checks`, `upstream` and `work` in the root of the repository, the paths that the modules name. Git
+ignores all unpacked files. They have about 10 GB.
 
-[SHA256SUMS](SHA256SUMS) covers the verification code, data and [auxiliary audit](../Verification/audit.py). Its paths are relative to the repository root. The [stored-stream manifest](../Witnesses/SHA256SUMS) is required only by the direct route.
+```sh
+python3 Certificates/unpack.py --check    # only compare the files with the manifest
+python3 Certificates/unpack.py --clean    # remove the unpacked files again
+```
